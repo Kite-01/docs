@@ -40,13 +40,15 @@ Kite can send traces to any OpenTelemetry collector over OTLP/HTTP. Tracing is o
 | `OTEL_EXPORTER_OTLP_HEADERS`  |         | Headers sent with each export, such as an API key for a hosted backend: `x-api-key=...`, comma separated.      |
 | `OTEL_RESOURCE_ATTRIBUTES`    |         | Extra attributes on every span, such as `deployment.environment=production`.                                   |
 | `OTEL_TRACES_SAMPLER`         |         | Which traces to keep, with `OTEL_TRACES_SAMPLER_ARG`. Every trace by default; `traceidratio` keeps a fraction. |
+| `OTEL_METRICS_EXPORTER`       |         | Set to `otlp` to also send the job queue's metrics to the same endpoint. See below.                            |
 
-Other standard `OTEL_*` variables for traces and the OTLP exporter work too. Kite exports OTLP as JSON.
+Other standard `OTEL_*` variables for traces, metrics and the OTLP exporter work too. Kite exports traces as JSON, and metrics as protobuf unless `OTEL_EXPORTER_OTLP_METRICS_PROTOCOL` says otherwise. When the server stops, it sends any spans and metrics it still holds before exiting, so a deploy doesn't lose the last few seconds.
 
 What you get:
 
 - **A span per API request**, named by its route, such as `GET /api/transfers/:id`, with the response's status code. A request that fails with a server error is marked as an error. Request headers and bodies are kept out of spans, so API keys, signatures and payment details never reach your collector.
-- **A span per background job**, `process <queue>`, such as `process SettleTransfer`, with `kite.transfer.id` when the job is about a transfer.
+- **A span per background job**, `process <queue>`, such as `process SettleTransfer`, with `kite.transfer.id` when the job is about a transfer. A job belongs to the trace of whatever enqueued it, so a request that starts a refund shows the refund job under it, even when the job runs minutes later.
+- **Job queue metrics**, with `OTEL_METRICS_EXPORTER=otlp`: `pgboss.queue.jobs` (jobs per queue by state: ready, active, deferred, blocked, failed), `messaging.process.duration` (how long jobs take), and counts of jobs sent and consumed.
 
 Calls Kite makes to providers and chains aren't traced: no OpenTelemetry instrumentation sees Bun's `fetch`.
 
