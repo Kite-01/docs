@@ -3,7 +3,7 @@ title: "@kite-01/mcp"
 description: Let an AI assistant create and look up payments, signing with your API key.
 ---
 
-`@kite-01/mcp` is an [MCP](https://modelcontextprotocol.io) server for Kite. It runs on your machine over stdio, so an assistant such as Claude Desktop or Claude Code can create payment links and look up transfers for you. It holds your API key and signs every request with [`@kite-01/sdk`](/integrate/sdk): the key never leaves your machine, and the Kite server needs nothing new.
+`@kite-01/mcp` is an [MCP](https://modelcontextprotocol.io) server for Kite. It runs on your machine over stdio, so an assistant such as Claude Desktop or Claude Code can use every endpoint of the Kite API for you: create payment links, look up transfers, set up webhooks, issue refunds and the rest. It holds your API key and signs every request with [`@kite-01/sdk`](/integrate/sdk): the key never leaves your machine, and the Kite server needs nothing new.
 
 ```sh
 npx @kite-01/mcp
@@ -21,7 +21,7 @@ It needs Node 20 or newer.
 | `KITE_ROOT_KEY`    | Instead of an API key: the server's root key                                                   |
 | `KITE_APP_ID`      | With `KITE_ROOT_KEY` only, optional: act as this app                                           |
 
-The assistant can do only what the key's scopes allow, so give it a key with just the scopes it needs: `PaymentLink:Read` and `Transfer:Read` to look things up, and `PaymentLink:Write` to create links. Prefer an API key to the root key.
+The assistant can do only what the key's scopes allow, and the scopes are the only limit: with the root key it can do anything, including refunds, deleting apps and creating API keys. Give it an [API key](/authentication/api-keys) with only the scopes you're happy for it to use, such as `PaymentLink:Read` and `Transfer:Read` to look around, and add `PaymentLink:Write` to let it create links.
 
 ### Claude Desktop
 
@@ -55,13 +55,16 @@ claude mcp add kite \
 
 ## Tools
 
-| Tool                  | What it does                                                                | Scope               |
-| --------------------- | --------------------------------------------------------------------------- | ------------------- |
-| `create_payment_link` | Creates a payment link, and returns it with its `url`, the `/pay/<id>` page | `PaymentLink:Write` |
-| `list_payment_links`  | Lists payment links; pass `reference` to find the one for an order          | `PaymentLink:Read`  |
-| `get_payment_link`    | Gets a payment link by id                                                   | `PaymentLink:Read`  |
-| `list_transfers`      | Lists transfers, optionally by `status`                                     | `Transfer:Read`     |
-| `get_transfer`        | Gets a transfer by id                                                       | `Transfer:Read`     |
-| `list_chains`         | Lists the chains the server takes payments on                               | any key             |
+Every operation in the [API Reference](/api-reference) is a tool, named after its [SDK](/integrate/sdk) method in snake case:
 
-Each tool returns the API's JSON and takes the same input as the endpoint it calls, so the [API reference](/api-reference) describes both. When Kite refuses a call, the tool reports an error with Kite's `status`, `code` and `message`, such as `403 Forbidden` for a key without the scope.
+| SDK method                 | Tool                   |
+| -------------------------- | ---------------------- |
+| `kite.paymentLinks.create` | `payment_links_create` |
+| `kite.paymentLinks.list`   | `payment_links_list`   |
+| `kite.transfers.get`       | `transfers_get`        |
+| `kite.transfers.refund`    | `transfers_refund`     |
+| `kite.webhooks.create`     | `webhooks_create`      |
+
+Each tool takes what its SDK method takes, `{ path, query, body }`, and returns the API's JSON, so the API Reference describes both. For example, `payment_links_list` with `{ "query": { "reference": "order-1" } }` finds the link for one of your orders. `payment_links_create` also returns the link's `url`, its `/pay/<id>` page, to send to the customer.
+
+Read-only tools are marked as read-only and deletes as destructive, so a client that asks before running a tool can tell them apart. When Kite refuses a call, the tool reports an error with Kite's `status`, `code` and `message`, such as `403 Forbidden` for a key without the scope.
