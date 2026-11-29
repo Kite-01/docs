@@ -29,6 +29,27 @@ Hosted databases usually require TLS and allow few connections.
 - **TLS**: set `KITE_PG_DB_CERTIFICATE` to your provider's CA certificate, and leave `sslmode` out of `KITE_PG_DB_URL`. Kite then verifies the database against that certificate. Without the variable, the URL's `sslmode` decides. Where a host only takes one-line values, write the certificate's line breaks as `\n`.
 - **Connections**: each running server holds up to `KITE_PG_POOL_MAX + KITE_PG_BOSS_POOL_MAX + 1` connections, and while a deploy replaces it, the old and new servers run together for a moment. Size the pools so twice that fits under your database's limit. With a limit of 20, for example, set both to `3`. Queries and jobs wait for a free connection rather than fail.
 
+## Tracing
+
+Kite can send traces to any OpenTelemetry collector over OTLP/HTTP. Tracing is off until you set `OTEL_EXPORTER_OTLP_ENDPOINT`; without it, none of the tracing code loads.
+
+| Variable                      | Default | Description                                                                                                    |
+| ----------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` |         | Your collector's OTLP/HTTP endpoint, such as `http://localhost:4318`. Traces go to its `/v1/traces`.           |
+| `OTEL_SERVICE_NAME`           | `kite`  | The `service.name` on every span. Give each server its own, such as `kite-testnet`.                            |
+| `OTEL_EXPORTER_OTLP_HEADERS`  |         | Headers sent with each export, such as an API key for a hosted backend: `x-api-key=...`, comma separated.      |
+| `OTEL_RESOURCE_ATTRIBUTES`    |         | Extra attributes on every span, such as `deployment.environment=production`.                                   |
+| `OTEL_TRACES_SAMPLER`         |         | Which traces to keep, with `OTEL_TRACES_SAMPLER_ARG`. Every trace by default; `traceidratio` keeps a fraction. |
+
+Other standard `OTEL_*` variables for traces and the OTLP exporter work too. Kite exports OTLP as JSON.
+
+What you get:
+
+- **A span per API request**, named by its route, such as `GET /api/transfers/:id`, with the response's status code. A request that fails with a server error is marked as an error. Request headers and bodies are kept out of spans, so API keys, signatures and payment details never reach your collector.
+- **A span per background job**, `process <queue>`, such as `process SettleTransfer`, with `kite.transfer.id` when the job is about a transfer.
+
+Calls Kite makes to providers and chains aren't traced: no OpenTelemetry instrumentation sees Bun's `fetch`.
+
 ## Generating secrets
 
 ```sh
