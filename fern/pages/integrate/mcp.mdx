@@ -65,6 +65,6 @@ Every operation in the [API Reference](/api-reference) is a tool, named after it
 | `kite.transfers.refund`    | `transfers_refund`     |
 | `kite.webhooks.create`     | `webhooks_create`      |
 
-Each tool takes what its SDK method takes, `{ path, query, body }`, and returns the API's JSON, so the API Reference describes both. For example, `payment_links_list` with `{ "query": { "reference": "order-1" } }` finds the link for one of your orders. `payment_links_create` also returns the link's `url`, its `/pay/<id>` page, to send to the customer.
+Each tool takes what its SDK method takes, `{ path, query, body }`, and returns the API's JSON, as text and as structured content. Each tool also publishes its output schema, so the assistant knows the shape of the answer before calling it. The API Reference describes both. For example, `payment_links_list` with `{ "query": { "reference": "order-1" } }` finds the link for one of your orders. `payment_links_create` also returns the link's `url`, its `/pay/<id>` page, to send to the customer.
 
 Read-only tools are marked as read-only and deletes as destructive, so a client that asks before running a tool can tell them apart. When Kite refuses a call, the tool reports an error with Kite's `status`, `code` and `message`, such as `403 Forbidden` for a key without the scope.
