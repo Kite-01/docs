@@ -56,3 +56,13 @@ transfer.paymentInstructions;
 ```
 
 `amount` is what the customer pays, in the smallest unit of `sourceTokenAddress` (`49000000` is 49 USDC, which has 6 decimals). A quote can only be used once, and only on a chain the app accepts.
+
+To price it in a currency instead, send `currency` and `price` in place of `amount`. Kite converts it the way it prices payment links, through the chain's USD token and the settlement token:
+
+```ts
+const { data: quote } = await kite.quotes.create({
+  body: { chainId, sourceTokenAddress, currency: "USD", price: "49" },
+});
+```
+
+To find the transfer behind a pay-in address, for example an x402 payment's `payTo`, use `kite.transfers.getByPayinAddress({ path: { address } })`. It needs the `Transfer:Read` scope.

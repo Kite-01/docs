@@ -1,0 +1,192 @@
+---
+title: "@kite-01/x402"
+description: Charge per request with x402, with Kite as the facilitator.
+---
+
+`@kite-01/x402` makes your own API charge per request with [x402](/payments/x402). Your server is the seller and Kite is its facilitator. A protected route answers `402 Payment Required` with one offer for each chain your app takes x402 payments on. When an x402 client pays, Kite verifies and settles the payment, and then the route runs. Any standard x402 v2 client can pay.
+
+<CodeBlocks>
+
+```sh npm
+npm install @kite-01/x402
+```
+
+```sh pnpm
+pnpm add @kite-01/x402
+```
+
+```sh bun
+bun add @kite-01/x402
+```
+
+</CodeBlocks>
+
+It's built on [`@kite-01/sdk`](/integrate/sdk), so it runs wherever the SDK does, on your server only.
+
+## Options
+
+```ts
+const options = {
+  baseUrl: "https://pay.example.com",
+  price: 0.05,
+  currency: "USD",
+  auth: {
+    apiKeyId: process.env.KITE_API_KEY_ID!,
+    privateKey: process.env.KITE_PRIVATE_KEY!,
+  },
+};
+```
+
+| Option     | What it does                                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| `baseUrl`  | Your Kite server. There's no default.                                                                            |
+| `price`    | What each request costs, such as `0.05`.                                                                         |
+| `currency` | The price's currency: any currency [payment links](/payments/payment-links) can be priced in, such as USD or GBP. |
+| `auth`     | Passed to the SDK's `Kite`. The [API key](/authentication/api-keys) needs `x402`, `quotes:write` and `Transfer:Read`. |
+| `free`     | Optional. `(request) => boolean`; return `true` to let a request through without paying.                         |
+| `settled`  | Optional. Where settled payments are recorded; see [Counting each payment once](#counting-each-payment-once).     |
+
+Kite converts the price into each chain's settlement token the way it prices payment links. So a chain that settles in GNOT is offered as well as one that settles in USDC.
+
+Create one middleware per route price and currency. Each keeps one open offer per chain and reuses it until Kite stops accepting it. That matters because every new offer opens a transfer, and on NEAR opening one pays a storage deposit.
+
+## Frameworks
+
+<Tabs>
+
+<Tab title="Hono">
+
+```ts
+import { x402 } from "@kite-01/x402/hono";
+
+app.get("/post", x402(options), (c) => c.text("Paid content"));
+```
+
+</Tab>
+
+<Tab title="Elysia">
+
+```ts
+import { x402 } from "@kite-01/x402/elysia";
+
+app.get("/post", () => "Paid content", { beforeHandle: x402(options) });
+```
+
+</Tab>
+
+<Tab title="Next.js">
+
+A route handler, in `app/post/route.ts`:
+
+```ts
+import { withX402 } from "@kite-01/x402/next";
+
+export const GET = withX402(options, () => new Response("Paid content"));
+```
+
+Or `middleware.ts` (`proxy.ts` from Next.js 16), with `config.matcher` choosing the paid routes:
+
+```ts
+import { x402 } from "@kite-01/x402/next";
+
+export default x402(options);
+export const config = { matcher: "/post" };
+```
+
+</Tab>
+
+<Tab title="Express">
+
+```ts
+import { x402 } from "@kite-01/x402/express";
+
+app.get("/post", x402(options), (req, res) => res.send("Paid content"));
+```
+
+</Tab>
+
+<Tab title="Fastify">
+
+```ts
+import { x402 } from "@kite-01/x402/fastify";
+
+app.get("/post", { preHandler: x402(options) }, async () => "Paid content");
+```
+
+</Tab>
+
+<Tab title="Anything else">
+
+Bun, Deno, Cloudflare Workers and any other framework built on `Request` and `Response` use the core. It returns either a `response` to send as it is, or the `headers` to add to your route's response:
+
+```ts
+import { x402 } from "@kite-01/x402";
+
+const charge = x402(options);
+
+Bun.serve({
+  async fetch(request) {
+    const { response, headers } = await charge(request);
+    if (response) return response;
+
+    return new Response("Paid content", { headers });
+  },
+});
+```
+
+</Tab>
+
+</Tabs>
+
+The frameworks are optional peer dependencies: install the one you use.
+
+## What happens on a request
+
+<Steps>
+
+<Step title="Unpaid">
+
+The client gets `402` with the standard `PAYMENT-REQUIRED` header and body. It has one offer per chain, each opened with [`POST /api/quotes`](/api-reference) priced in your currency, then `POST /api/x402/pay`.
+
+</Step>
+
+<Step title="Paid">
+
+The client repeats the request with `PAYMENT-SIGNATURE`. The middleware looks up the transfer behind the payment's `payTo` with `GET /api/transfers/payin/{address}`, and checks that its quote was opened for this price and currency. Then Kite verifies and settles the payment.
+
+</Step>
+
+<Step title="Settled">
+
+The route runs, and its response carries `PAYMENT-RESPONSE` with the settlement transaction.
+
+</Step>
+
+</Steps>
+
+If Kite refuses a payment, for example because the amount is wrong or the offer has expired, the client gets `402` again, with Kite's message in `error`. A payment that's still confirming gets `402` with only its `PAYMENT-RESPONSE`. The client can then retry with the same payment instead of paying twice.
+
+A chain Kite can't price is left out of the offers for a minute, with a warning in your logs. That happens when its fees are more than the price, or when no swap quote is available at that moment.
+
+## Counting each payment once
+
+Kite answers `settle` with success again for a payment that has already settled, so clients can retry safely. That would also let one payment unlock the route forever. So the middleware records each settled transfer and refuses it the second time.
+
+The record is an in-memory set by default. When several servers share the route, or the record should survive restarts, pass anything with `has` and `add`:
+
+```ts
+x402({
+  ...options,
+  settled: {
+    has: async (transferId) =>
+      (await redis.sIsMember("x402:settled", transferId)) === 1,
+    add: (transferId) => redis.sAdd("x402:settled", transferId),
+  },
+});
+```
+
+<Info>
+
+The source, changelog and issues are on [GitHub](https://github.com/Kite-01/monorepo/tree/main/packages/x402).
+
+</Info>

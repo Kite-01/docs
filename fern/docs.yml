@@ -182,6 +182,10 @@ navigation:
             icon: fa-regular fa-cube
             slug: sdk
             path: pages/integrate/sdk.mdx
+          - page: "@kite-01/x402"
+            icon: fa-regular fa-bolt
+            slug: x402
+            path: pages/integrate/x402.mdx
           - page: Webhooks
             icon: fa-regular fa-bell
             path: pages/integrate/webhooks.mdx
