@@ -48,7 +48,7 @@ const options = {
 
 Kite converts the price into each chain's settlement token the way it prices payment links. So a chain that settles in GNOT is offered as well as one that settles in USDC.
 
-Create one middleware per route price and currency. Each keeps one open offer per chain and reuses it until Kite stops accepting it. That matters because every new offer opens a transfer, and on NEAR opening one pays a storage deposit.
+Create one middleware per route price and currency. Each keeps one open offer per chain and reuses it until Kite stops accepting it. That matters because every new offer opens a transfer, and on NEAR opening one pays a storage deposit. Each offer's quote carries the route's price and currency in its `meta`, and a payment is only accepted for an offer with the same ones. As with any x402 server, routes with the same price and currency accept each other's payments.
 
 ## Frameworks
 
@@ -152,7 +152,7 @@ The client gets `402` with the standard `PAYMENT-REQUIRED` header and body. It h
 
 <Step title="Paid">
 
-The client repeats the request with `PAYMENT-SIGNATURE`. The middleware looks up the transfer behind the payment's `payTo` with `GET /api/transfers/payin/{address}`, and checks that its quote was opened for this price and currency. Then Kite verifies and settles the payment.
+The client repeats the request with `PAYMENT-SIGNATURE`. The middleware looks up the transfer behind the payment's `payTo` with `GET /api/transfers/payin/{address}`, and checks that its quote was opened for this route's price and currency. Each payment is counted once. Then Kite verifies and settles the payment.
 
 </Step>
 
