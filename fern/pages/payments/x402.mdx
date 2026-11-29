@@ -51,6 +51,6 @@ Your own API can charge per request with x402 and use Kite as its facilitator. E
 | `POST /api/x402/verify`                    | Check a client's payment before doing the work.             |
 | `POST /api/x402/settle`                    | Settle it.                                                  |
 
-To open a transfer, price a quote first with `POST /api/quotes` and `currency` and `price`, so it can be offered on chains that settle in any token. When a payment comes in, `GET /api/transfers/payin/{payTo}` finds its transfer and quote; that needs `Transfer:Read`. [`@kite-01/x402`](https://github.com/Kite-01/monorepo/tree/main/packages/x402) does all of this as middleware for Hono, Elysia, Next.js, Express and Fastify.
+To open a transfer, price a quote first with `POST /api/quotes` and `currency` and `price`, so it can be offered on chains that settle in any token. When a payment comes in, `GET /api/transfers/payin/{payTo}` finds its transfer and quote; that needs `Transfer:Read`. [`@kite-01/x402`](/integrate/x402) does all of this as middleware for Hono, Elysia, Next.js, Express, Fastify and anything built on `Request` and `Response`.
 
 See the [API Reference](/api-reference) for the request and response shapes.
