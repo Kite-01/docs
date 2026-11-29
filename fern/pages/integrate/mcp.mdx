@@ -1,0 +1,67 @@
+---
+title: "@kite-01/mcp"
+description: Let an AI assistant create and look up payments, signing with your API key.
+---
+
+`@kite-01/mcp` is an [MCP](https://modelcontextprotocol.io) server for Kite. It runs on your machine over stdio, so an assistant such as Claude Desktop or Claude Code can create payment links and look up transfers for you. It holds your API key and signs every request with [`@kite-01/sdk`](/integrate/sdk): the key never leaves your machine, and the Kite server needs nothing new.
+
+```sh
+npx @kite-01/mcp
+```
+
+It needs Node 20 or newer.
+
+## Configure
+
+| Variable           | What it is                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------------- |
+| `KITE_BASE_URL`    | Your Kite server, or the [hosted instance](/hosted) you use, such as `https://pay.example.com` |
+| `KITE_API_KEY_ID`  | An [API key](/authentication/api-keys)'s id                                                    |
+| `KITE_PRIVATE_KEY` | That key's private key                                                                         |
+| `KITE_ROOT_KEY`    | Instead of an API key: the server's root key                                                   |
+| `KITE_APP_ID`      | With `KITE_ROOT_KEY` only, optional: act as this app                                           |
+
+The assistant can do only what the key's scopes allow, so give it a key with just the scopes it needs: `PaymentLink:Read` and `Transfer:Read` to look things up, and `PaymentLink:Write` to create links. Prefer an API key to the root key.
+
+### Claude Desktop
+
+In **Settings → Developer → Edit Config**, add the server to `claude_desktop_config.json`, then restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "kite": {
+      "command": "npx",
+      "args": ["-y", "@kite-01/mcp"],
+      "env": {
+        "KITE_BASE_URL": "https://pay.example.com",
+        "KITE_API_KEY_ID": "<api key id>",
+        "KITE_PRIVATE_KEY": "<private key>"
+      }
+    }
+  }
+}
+```
+
+### Claude Code
+
+```sh
+claude mcp add kite \
+  -e KITE_BASE_URL=https://pay.example.com \
+  -e KITE_API_KEY_ID=<api key id> \
+  -e KITE_PRIVATE_KEY=<private key> \
+  -- npx -y @kite-01/mcp
+```
+
+## Tools
+
+| Tool                  | What it does                                                                | Scope               |
+| --------------------- | --------------------------------------------------------------------------- | ------------------- |
+| `create_payment_link` | Creates a payment link, and returns it with its `url`, the `/pay/<id>` page | `PaymentLink:Write` |
+| `list_payment_links`  | Lists payment links; pass `reference` to find the one for an order          | `PaymentLink:Read`  |
+| `get_payment_link`    | Gets a payment link by id                                                   | `PaymentLink:Read`  |
+| `list_transfers`      | Lists transfers, optionally by `status`                                     | `Transfer:Read`     |
+| `get_transfer`        | Gets a transfer by id                                                       | `Transfer:Read`     |
+| `list_chains`         | Lists the chains the server takes payments on                               | any key             |
+
+Each tool returns the API's JSON and takes the same input as the endpoint it calls, so the [API reference](/api-reference) describes both. When Kite refuses a call, the tool reports an error with Kite's `status`, `code` and `message`, such as `403 Forbidden` for a key without the scope.

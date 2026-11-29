@@ -186,6 +186,10 @@ navigation:
             icon: fa-regular fa-bolt
             slug: x402
             path: pages/integrate/x402.mdx
+          - page: "@kite-01/mcp"
+            icon: fa-regular fa-robot
+            slug: mcp
+            path: pages/integrate/mcp.mdx
           - page: Webhooks
             icon: fa-regular fa-bell
             path: pages/integrate/webhooks.mdx
