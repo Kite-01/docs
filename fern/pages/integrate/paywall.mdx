@@ -1,0 +1,120 @@
+---
+title: "@kite-01/paywall"
+description: The page a browser gets when it opens a route that charges with x402.
+---
+
+`@kite-01/paywall` is the page a person sees when they open an [x402](/payments/x402) route in a browser. It lists the chains the route takes, connects a wallet for the one they pick, signs the payment and requests the page again with it. Agents and other x402 clients still get the JSON `402` from the same URL, so one route serves both.
+
+<CodeBlocks>
+
+```sh npm
+npm install @kite-01/paywall
+```
+
+```sh pnpm
+pnpm add @kite-01/paywall
+```
+
+```sh bun
+bun add @kite-01/paywall
+```
+
+</CodeBlocks>
+
+![The paywall, asking which chain to pay on](/assets/screenshots/paywall-chains.png)
+
+## With `@kite-01/x402`
+
+Pass it as the middleware's [`paywall`](/integrate/x402#options). The middleware fills in the price and each chain's name, icon and token from your app on Kite:
+
+```ts
+import { x402 } from "@kite-01/x402/hono";
+import { paywall } from "@kite-01/paywall";
+
+app.get(
+  "/article",
+  x402({
+    ...options,
+    description: "Today's article",
+    paywall: paywall(),
+  }),
+  (c) => c.html(article),
+);
+```
+
+A request is from a browser when it accepts `text/html` and its user agent says `Mozilla`. Everything else gets the JSON `402`.
+
+The page says **Payment Required**, then the route's `description` and the price. Once the payer picks a chain and connects, it shows the wallet, the network, their balance and the amount, and only lets them pay when the balance covers it.
+
+![The review: wallet, network, balance and amount, with the Pay button](/assets/screenshots/paywall-review.png)
+
+After the payment settles, the URL's response is shown exactly as it came, as if it had been free. An HTML page replaces the paywall at the same address. Anything else, such as JSON, text, an image or a file, goes to the browser unchanged, with its own content type.
+
+## Chains
+
+The payer picks from the chains in the `402` that a browser wallet can pay on. Any chain of these kinds that your app takes works without changes to the package:
+
+| Networks    | Wallets                                                                          | What the wallet signs                   |
+| ----------- | -------------------------------------------------------------------------------- | --------------------------------------- |
+| `eip155:*`  | RainbowKit, as Kite's checkout sets it up: installed wallets and Coinbase Wallet | An EIP-3009 `transferWithAuthorization` |
+| `stellar:*` | Stellar Wallets Kit: Freighter, xBull, Hana, Albedo and more                     | A Soroban auth entry; Kite pays the fee |
+| `gno:*`     | Adena                                                                            | A bank send of `ugnot`, not broadcast   |
+
+NEAR isn't offered on the page: NEAR's browser wallets can't sign the delegate action an x402 payment needs. Agents can still pay on NEAR.
+
+## Paying from your own page
+
+`@kite-01/paywall/wallets` is what the paywall pays with, without its page, for a checkout of your own. Connect the wallet however your page does, wrap it, and send the payment with `submit`:
+
+```ts
+import {
+  evmWallet,
+  stellarWallet,
+  gnoWallet,
+  submit,
+} from "@kite-01/paywall/wallets";
+
+// chains: the viem chains this wallet may pay on
+const wallet = evmWallet({ name: "MetaMask", address, provider, chains });
+// or stellarWallet({ name, address, signAuthEntry }), or gnoWallet({ adena, address })
+
+const requirements = paymentRequired.accepts[0];
+const balance = await wallet.balance(requirements); // base units, or null
+const payload = await wallet.pay(requirements);
+
+const result = await submit({
+  url,
+  required: paymentRequired,
+  accepted: requirements,
+  payload,
+});
+// result.kind: "paid", "refused", "pending" or "failed"
+```
+
+It imports `viem`, `@x402/evm`, `@stellar/stellar-sdk` and `@x402/stellar` rather than bundling them, so install those alongside it.
+
+<Note>
+
+From 0.3.0, `evmWallet` takes the `chains` it may pay on. It no longer imports viem's chain list, which kept the whole list in the bundle of any app that also uses it.
+
+</Note>
+
+## Content Security Policy
+
+The page loads its script, fonts and RainbowKit's stylesheet from this version of the package on jsDelivr. If your policy only allows scripts from your own origin, serve the package's `dist/browser/` folder yourself and point `scriptUrl` at its `paywall.js`:
+
+```ts
+paywall({ scriptUrl: "/paywall/paywall.js" });
+```
+
+Otherwise there's nothing to set. The page has one inline JSON `<script>`, which isn't executed, and an inline `<style>`. Allow `scriptUrl`'s origin in `script-src`, `style-src` and `font-src`, `'unsafe-inline'` in `style-src`, wallet and chain icons in `img-src`, and the chains' public RPCs and your own origin in `connect-src`.
+
+## Example
+
+[Kite-01/examples](https://github.com/Kite-01/examples) sells a short article this way on Hono, Express, Fastify, Elysia, Next.js and Cloudflare Workers, with an agent that pays any of them.
+
+<Info>
+
+The source, changelog and issues are on [GitHub](https://github.com/Kite-01/monorepo/tree/main/packages/paywall).
+
+</Info>
