@@ -25,7 +25,7 @@ bun add @kite-01/paywall
 
 ## With `@kite-01/x402`
 
-Pass it as the middleware's [`paywall`](/integrate/x402#options). The middleware fills in the price and each chain's name, icon and token from your app on Kite:
+Pass it as the middleware's [`paywall`](/integrate/x402#options):
 
 ```ts
 import { x402 } from "@kite-01/x402/hono";
@@ -44,7 +44,7 @@ app.get(
 
 A request is from a browser when it accepts `text/html` and its user agent says `Mozilla`. Everything else gets the JSON `402`.
 
-The page says **Payment Required**, then the route's `description` and the price. Once the payer picks a chain and connects, it shows the wallet, the network, their balance and the amount, and only lets them pay when the balance covers it.
+Once the payer picks a chain and connects, the page shows the wallet, the network, their balance and the amount, and only lets them pay when the balance covers it.
 
 ![The review: wallet, network, balance and amount, with the Pay button](/assets/screenshots/paywall-review.png)
 
