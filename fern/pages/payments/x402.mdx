@@ -37,7 +37,7 @@ PAYMENT-REQUIRED: eyJ4NDAyVmVyc2lvbiI6Mi…
 
 The `PAYMENT-REQUIRED` header grows with every chain the app accepts. If you run your own server behind nginx or Apache, [raise their header limits](/server/production#reverse-proxy), or the response becomes a `502`.
 
-The checkout page itself doesn't use x402. Customers paying from a connected wallet send an ordinary token transfer; see [Checkout](/payments/checkout).
+The checkout page uses the same offers: a customer paying from a connected wallet with the settlement token signs an x402 payment instead of sending a transfer; see [Checkout](/payments/checkout#paying-from-a-wallet).
 
 ## As a facilitator for your services
 
