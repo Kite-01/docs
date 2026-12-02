@@ -31,7 +31,14 @@ When there's nothing to convert, because the payout token is the paying chain's 
 A payment settles to the app's address on the paying chain, as it would without a payout, when:
 
 - NEAR Intents doesn't support the paying chain or its settlement token. The chains it supports are listed under `descriptors` in the server's [chain registry](https://github.com/Kite-01/server/blob/main/src/shared/chains/registry.ts);
-- 1Click can't quote the payment when the transfer opens.
+- 1Click can't quote the payment when the transfer opens;
+- the payment is worth less than the payout minimum.
+
+### The payout minimum
+
+Small payments aren't worth routing through NEAR Intents, and 1Click can't quote them anyway. A payment worth less than the larger of the server's floor ([`KITE_PAYOUT_MIN_USD`](/server/configuration)) and the app's own **Minimum to pay out** settles to the app's address without asking 1Click, and the transfer's timeline says so: "Below the $5 payout minimum, so it settles to 0x…".
+
+Set the app's minimum in USD in the dashboard, in the app's payout settings, or with `PATCH /api/apps` and `payoutMinAmount` (up to 6 decimals; `null` leaves only the floor). It can't be lower than the floor. It applies to every channel, x402 included.
 
 A deposit address is valid for a day. If a payment would settle into one less than 30 minutes before its deadline, Kite doesn't send it: the transfer fails and the customer is refunded.
 

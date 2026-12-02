@@ -21,6 +21,7 @@ Kite reads its settings from environment variables, or from a `.env` file in the
 | `KITE_ENABLE_OPENAPI_UI_SPECS`    | no       | `true`   | Serve the interactive API docs at `/openapi` and the spec at `/openapi/json`.                                                                                                                                            |
 | `KITE_ENABLE_OPENAPI_UI_PROVIDER` | no       | `scalar` | `scalar` or `swagger`.                                                                                                                                                                                                   |
 | `KITE_IS_TESTNET`                 | no       | `false`  | Run on testnets instead of mainnets. See [Testnets](/server/testnets).                                                                                                                                                   |
+| `KITE_PAYOUT_MIN_USD`             | no       | `1`      | The payout minimum in USD. Smaller payments settle to the app's address instead of through NEAR Intents. Apps may set a higher minimum, not a lower one. See [The payout minimum](/payments/payouts#the-payout-minimum). |
 
 ## Managed Postgres
 

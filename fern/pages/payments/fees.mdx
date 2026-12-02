@@ -38,8 +38,25 @@ A fee can apply only when a payment matches every condition you set:
 | Source token   | is, is one of                                           |
 | Target token   | is, is one of                                           |
 | Source amount  | is, is more than, is at least, is less than, is at most |
+| Channel        | is, is one of                                           |
 
 For example, charge 1% except for customers whose `tier` trait is `gold`, or a flat fee only on payments under a certain amount.
+
+### Channel
+
+Every quote has a channel: `checkout` (the default, for checkout, payment links and the transfers endpoint) or `x402` (for [x402](/payments/x402)). A fee with a `channel` condition applies only to quotes of that channel; a fee without one applies to both. An x402 fee is an ordinary fee, `Fixed` or `Variable` with an optional minimum and maximum.
+
+x402 payments are often a cent or less, so a minimum meant for checkout would be larger than the payment. Give each channel its own fee instead:
+
+```json
+// 0.5% with a $0.20 minimum, on checkout only
+{ "label": "Platform", "type": "Variable", "value": "50", "minAmountToCharge": "200000",
+  "condition": { "channel": { "_eq": "checkout" } } }
+
+// 0.5% with no minimum, on x402 only
+{ "label": "Platform x402", "type": "Variable", "value": "50",
+  "condition": { "channel": { "_eq": "x402" } } }
+```
 
 ## Limits
 

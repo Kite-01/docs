@@ -44,6 +44,11 @@ Through the API, any key of the app can list its chains; changing them needs `Ap
 | `GET /api/apps/chains`              | The chains the app accepts, with its address on each.          |
 | `PUT /api/apps/chains/{chainId}`    | Accept a chain, or change the address: `{ "address": "0x…" }`. |
 | `DELETE /api/apps/chains/{chainId}` | Stop accepting a chain.                                        |
+| `PATCH /api/apps/chains/{chainId}`  | Accept x402 on the chain, or stop: `{ "x402Enabled": true }`.  |
+
+### x402 on each chain
+
+Each chain has an **x402** switch, off to start with. It can be turned on only on the chains the root key has allowed for the app, and only when the app may use x402 at all; otherwise it's disabled with the reason. `GET /api/apps/chains` shows both: `x402Allowed` (the root key's side) and `x402Enabled` (the app's choice). See [Turning x402 on](/payments/x402#turning-x402-on).
 
 ## Inside an app
 
