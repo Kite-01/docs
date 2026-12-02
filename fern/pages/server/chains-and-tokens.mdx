@@ -61,4 +61,4 @@ The Chains list shows each chain's state, and announces every change to [system 
 - **Deactivated**: a Live chain turned off, or dropped from the registry by a deploy.
 - **Deleted**: the chain was deleted.
 
-x402 runs only on a Live chain, whatever its x402 switch says.
+x402 runs only on a Live chain, whatever its x402 switch says. Through the API, `PATCH /api/chains/{id}` with `{ "x402Enabled": true }` flips the switch alone, without re-checking the rest of the configuration.

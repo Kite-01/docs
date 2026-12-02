@@ -6269,7 +6269,7 @@
           }
         ],
         "tags": ["Chains"],
-        "summary": "Update chain active status",
+        "summary": "Turn a chain on or off, or its x402",
         "parameters": [
           {
             "name": "id",
@@ -6287,9 +6287,12 @@
               "schema": {
                 "additionalProperties": false,
                 "type": "object",
-                "required": ["isActive"],
                 "properties": {
                   "isActive": {
+                    "type": "boolean"
+                  },
+                  "x402Enabled": {
+                    "description": "Kite's chain-level x402 switch, without touching the rest of the config. The chain must be configured.",
                     "type": "boolean"
                   }
                 }
