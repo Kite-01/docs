@@ -1,0 +1,51 @@
+---
+title: Payouts
+description: Collect payments from every chain in USDC on one chain, through Circle's CCTP.
+---
+
+By default a payment settles to the app's address on the chain it was paid on. With a payout set, Kite moves the net USDC of payments on other chains to one chain and address you choose, through [Circle's CCTP](https://developers.circle.com/cctp).
+
+![An app's payout: a chain and an address](/assets/screenshots/app-edit.png)
+
+## Setting a payout
+
+In the dashboard, open the app's settings and choose a chain and an address under **Payout**. Only chains that can pay out are offered. Through the API, send both with `PATCH /api/apps` (`App:Write`), or `null` on both to turn it off:
+
+```json
+{ "payoutChainId": "…", "payoutAddress": "0x…" }
+```
+
+Kite checks the address can receive USDC there: on Stellar, an account (`G…`) needs a USDC trustline.
+
+## What happens to a payment
+
+1. **Burned.** Settlement swaps and pays fees as usual, then the transfer's contract burns the rest through CCTP in the same transaction.
+2. **Attested.** Circle signs the burn once the source chain has finalised it.
+3. **Delivered.** Kite's operator mints the USDC on the payout chain, to your address.
+
+A payment on the payout chain itself settles straight to the payout address, with no CCTP leg.
+
+Kite uses CCTP Standard Transfer, with no CCTP fee. The wait is the source chain's finality: about 15 to 20 minutes from Ethereum and its rollups (Base, Arbitrum, OP, Unichain), seconds from Avalanche, Polygon, Monad, Arc and Stellar. See [Circle's finality table](https://developers.circle.com/cctp/concepts/finality-and-block-confirmations).
+
+Kite never holds the funds: the contract either burns them to your payout address or pays your own address on the source chain.
+
+## Statuses
+
+A transfer's `payout` shows where it is, and each step sends a `Payout` [webhook](/integrate/webhooks).
+
+| Status      | Meaning                                                                                                                                  |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `Pending`   | The transfer hasn't settled yet.                                                                                                         |
+| `Burned`    | Burned on the source chain; waiting for Circle's attestation.                                                                            |
+| `Attested`  | Circle attested the burn; the mint is on its way.                                                                                        |
+| `Delivered` | **Paid out.** The USDC is at your payout address.                                                                                        |
+| `Fallback`  | The burn failed, so the payment settled to the app's address on the source chain instead.                                                |
+| `Failed`    | Kite couldn't get the attestation or mint. The burned USDC is safe; the root key can retry with `POST /api/transfers/{id}/payout/retry`. |
+
+![A transfer's payout, with the burn and mint transactions](/assets/screenshots/transfer-payout.png)
+
+## When a payment isn't paid out
+
+Chains without a CCTP route keep settling to the app's address on their own chain, and so do chains whose settlement token isn't their native USDC. Nothing is blocked: you can still accept payments there, and the dashboard shows a **No payout** badge and asks before you add such a chain.
+
+`cctpPayout` on `GET /api/chains`, `GET /api/chains/supported` and `GET /api/apps/chains` says which chains pay out. The list grows as Circle adds chains to CCTP. A transfer's `settlement` (`Payout` or `Local`) and `settlementReason` say what happened to it.

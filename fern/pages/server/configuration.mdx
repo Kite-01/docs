@@ -21,6 +21,7 @@ Kite reads its settings from environment variables, or from a `.env` file in the
 | `KITE_ENABLE_OPENAPI_UI_SPECS`    | no       | `true`   | Serve the interactive API docs at `/openapi` and the spec at `/openapi/json`.                                                                                                                                            |
 | `KITE_ENABLE_OPENAPI_UI_PROVIDER` | no       | `scalar` | `scalar` or `swagger`.                                                                                                                                                                                                   |
 | `KITE_IS_TESTNET`                 | no       | `false`  | Run on testnets instead of mainnets. See [Testnets](/server/testnets).                                                                                                                                                   |
+| `KITE_CCTP_IRIS_URL`              | no       |          | Circle's attestation API for [payouts](/payments/payouts). Defaults to the sandbox on testnets and `https://iris-api.circle.com` otherwise.                                                                              |
 
 ## Managed Postgres
 

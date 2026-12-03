@@ -15,8 +15,6 @@ Customers can pay with any listed token. Tokens other than the settlement token 
 
 ## Configuration
 
-![The configuration form of a chain](/assets/screenshots/chain-detail.png)
-
 | Field                   | What it does                                                                                                                                                                                                                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **KiteFactory address** | Your own Kite factory on this network, with your server's operator as its operator. See [deploying a factory](/contracts/overview#deploying-a-factory).                                                                                                                         |
@@ -28,6 +26,10 @@ Customers can pay with any listed token. Tokens other than the settlement token 
 | **Deposit notifiers**   | Optional. Which [providers](/server/providers) watch this chain for deposits. Only providers with keys set, and that support the chain, can be used.                                                                                                                            |
 | **Gas sponsors**        | Optional. Which provider pays the operator's gas on this chain.                                                                                                                                                                                                                 |
 | **Supports x402**       | Whether Kite allows [x402](/payments/x402#turning-x402-on) on this chain at all. Off for a new chain. The operator pays the gas of every x402 payment, so turn it on only where gas is cheap enough for the payments you expect. Apps still need x402 on and the chain allowed. |
+
+A chain can [pay out](/payments/payouts) through CCTP when the registry gives it a CCTP domain (`descriptors.CCTP`) and Circle's contracts (`contracts.CCTP`), and its settlement token is its native USDC. The chain's page shows its domain and contracts, and why it can't pay out otherwise.
+
+![A chain whose settlement token isn't native USDC](/assets/screenshots/chain-detail.png)
 
 Where payments settle isn't part of the chain: each app sets its own address on every chain it accepts. See [Apps](/payments/apps).
 
