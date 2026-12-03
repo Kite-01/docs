@@ -12,7 +12,6 @@ Kite takes payments on Gno.land the same way as on other chains: every payment g
 - **Prices come from GnoSwap.** A link priced in fiat is converted through the chain's USD-pegged token and a GnoSwap pool with the settlement token. Quotes use `DrySwapRoute`, held to the pool's time-weighted price from `Observe`, as on Uniswap.
 - **Deposits are found by a balance check** every minute; there are no deposit notifiers or deposit webhooks.
 - **The customer pays the payment's gas**, in GNOT. The operator pays for settling and refunding. There are no gas sponsors.
-- **No NEAR Intents.** 1Click has no Gno.land, so payments settle to the app's Gno.land address even when the app has a payout set.
 
 ## Adding tokens
 
@@ -50,8 +49,8 @@ As gnolang/x402 documents, a signed payment doesn't expire: until the payer spen
 
 ## Supported networks
 
-| Network               | Network id   | Native token | Swaps                   | NEAR Intents payouts | Status |
-| --------------------- | ------------ | ------------ | ----------------------- | -------------------- | ------ |
-| Gno.land Onyx Testnet | `gno:onyx-1` | GNOT         | GnoSwap, between GRC20s | No                   | Beta   |
+| Network               | Network id   | Native token | Swaps                   | Status |
+| --------------------- | ------------ | ------------ | ----------------------- | ------ |
+| Gno.land Onyx Testnet | `gno:onyx-1` | GNOT         | GnoSwap, between GRC20s | Beta   |
 
 There's no mainnet yet: Gno.land mainnet has no USD-pegged token with a GnoSwap pool to price payments.

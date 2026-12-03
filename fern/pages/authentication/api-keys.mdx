@@ -64,7 +64,7 @@ A key with `Apikey:Write` can create keys for its own app, but never with scopes
 | Webhooks      | `Webhook:Read`, `Webhook:Write`, `Webhook:Delete`             |
 | x402          | `x402`                                                        |
 
-Any valid key can read its own app, the chains it accepts, and the server's chains, tokens and rates. `App:Write` covers the app's details, payout and accepted chains. Give each key only what it needs: a backend that creates payment links and checks transfers needs `PaymentLink:Write` and `Transfer:Read`.
+Any valid key can read its own app, the chains it accepts, and the server's chains, tokens and rates. `App:Write` covers the app's details and accepted chains. Give each key only what it needs: a backend that creates payment links and checks transfers needs `PaymentLink:Write` and `Transfer:Read`.
 
 ## Rotating and revoking
 

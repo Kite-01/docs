@@ -148,9 +148,6 @@ navigation:
           - page: Transfers
             icon: fa-regular fa-arrow-right-arrow-left
             path: pages/payments/transfers.mdx
-          - page: Payouts
-            icon: fa-regular fa-money-bill-transfer
-            path: pages/payments/payouts.mdx
           - page: Fees
             icon: fa-regular fa-percent
             path: pages/payments/fees.mdx

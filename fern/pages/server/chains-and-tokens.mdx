@@ -27,7 +27,7 @@ Customers can pay with any listed token. Tokens other than the settlement token 
 | **RPC URLs**            | Your own RPC endpoints, one per line. Public RPCs are used as a fallback, but they're rate-limited, so use your own in production.                                                                                                                                              |
 | **Deposit notifiers**   | Optional. Which [providers](/server/providers) watch this chain for deposits. Only providers with keys set, and that support the chain, can be used.                                                                                                                            |
 | **Gas sponsors**        | Optional. Which provider pays the operator's gas on this chain.                                                                                                                                                                                                                 |
-| **Supports x402**      | Whether Kite allows [x402](/payments/x402#turning-x402-on) on this chain at all. Off for a new chain. The operator pays the gas of every x402 payment, so turn it on only where gas is cheap enough for the payments you expect. Apps still need x402 on and the chain allowed. |
+| **Supports x402**       | Whether Kite allows [x402](/payments/x402#turning-x402-on) on this chain at all. Off for a new chain. The operator pays the gas of every x402 payment, so turn it on only where gas is cheap enough for the payments you expect. Apps still need x402 on and the chain allowed. |
 
 Where payments settle isn't part of the chain: each app sets its own address on every chain it accepts. See [Apps](/payments/apps).
 
@@ -37,7 +37,6 @@ What Kite can do on a chain depends on the providers that support it:
 
 - **On chains without a deposit notifier**, deposits are found by a balance check every minute, and deposit webhooks aren't sent.
 - **On chains without a gas sponsor**, the operator wallet pays the gas.
-- **On chains NEAR Intents doesn't support**, payments settle to the app's address on that chain, even when the app has a [payout](/payments/payouts) set.
 - **On EVM chains whose settlement token doesn't support EIP-3009**, there's no [x402](/payments/x402), so agents can't pay there.
 - **On NEAR, Stellar and Gno.land**, deposits are found by the balance check, and the operator pays the fees. Each is in beta: see [NEAR](/networks/near), [Stellar](/networks/stellar) and [Gno.land](/networks/gno).
 

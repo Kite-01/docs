@@ -16,7 +16,7 @@ Chains, tokens, price feeds and the fees you set server-wide are shared by all a
 
 ## Creating an app
 
-Under **Apps**, create one with a name and, optionally, an icon URL, website, terms of service and privacy policy. Checkout shows the name and icon, and links to the website and policies. To receive every payment as one token on one chain, set a payout token and address under **Additional information**; see [Payouts](/payments/payouts).
+Under **Apps**, create one with a name and, optionally, an icon URL, website, terms of service and privacy policy. Checkout shows the name and icon, and links to the website and policies.
 
 Only the root key can create or list apps. Through the API, call `POST /api/apps` with the root key; see [Authentication](/authentication/overview).
 
@@ -28,7 +28,7 @@ An app takes payments only on the chains it has turned on, each with the address
 
 - New chains start off for every app.
 - Quotes, checkout and x402 only offer the chains an app accepts.
-- The address also receives NEAR Intents refunds of the app's payouts, and the app's fees that have no address of their own.
+- The address also receives the app's fees that have no address of their own.
 - On Stellar, an account (`G…`) must have a trustline for the chain's settlement token, or Kite refuses it; see [Stellar](/networks/stellar#trustlines).
 
 <Warning>
