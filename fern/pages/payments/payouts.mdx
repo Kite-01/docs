@@ -25,7 +25,7 @@ Kite checks the address can receive USDC there: on Stellar, an account (`G…`) 
 
 A payment on the payout chain itself settles straight to the payout address, with no CCTP leg.
 
-Kite uses CCTP Standard Transfer, with no CCTP fee. The wait is the source chain's finality: about 15 to 20 minutes from Ethereum and its rollups (Base, Arbitrum, OP, Unichain), seconds from Avalanche, Polygon, Monad, Arc and Stellar. See [Circle's finality table](https://developers.circle.com/cctp/concepts/finality-and-block-confirmations).
+Kite uses CCTP Standard Transfer, with no CCTP fee. The wait is the source chain's finality: about 15 to 19 minutes from Ethereum, Base, Arbitrum, OP Mainnet and Unichain; about 8 seconds from Avalanche and Polygon; about 5 seconds from Monad and Stellar; and about half a second from Arc. See [Circle's finality table](https://developers.circle.com/cctp/concepts/finality-and-block-confirmations).
 
 Kite never holds the funds: the contract either burns them to your payout address or pays your own address on the source chain.
 
