@@ -202,6 +202,22 @@ navigation:
           - page: Overview
             icon: fa-regular fa-file-contract
             path: pages/contracts/overview.mdx
+          - page: EVM
+            icon: fa-brands fa-ethereum
+            slug: evm
+            path: pages/contracts/evm.mdx
+          - page: NEAR
+            icon: fa-regular fa-n
+            slug: near
+            path: pages/contracts/near.mdx
+          - page: Stellar
+            icon: fa-regular fa-star
+            slug: stellar
+            path: pages/contracts/stellar.mdx
+          - page: Gno.land
+            icon: fa-regular fa-cube
+            slug: gno
+            path: pages/contracts/gno.mdx
   - tab: api
     layout:
       - api: API Reference
