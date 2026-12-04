@@ -46,6 +46,7 @@ const options = {
 | `free`        | Optional. `(request) => boolean`; return `true` to let a request through without paying.                                      |
 | `settled`     | Optional. Where settled payments are recorded; see [Counting each payment once](#counting-each-payment-once).                 |
 | `description` | Optional. What the route sells, such as `"Today's article"`. It's the 402's `resource.description`, and the paywall shows it. |
+| `extensions`  | Optional. Sent as the 402's `extensions`, for x402 extensions such as `bazaar` discovery.                                     |
 | `paywall`     | Optional. The page browsers get instead of the JSON `402`, such as `paywall()` from [`@kite-01/paywall`](/integrate/paywall). |
 
 Kite converts the price into each chain's settlement token the way it prices payment links. So a chain that settles in GNOT is offered as well as one that settles in USDC.
