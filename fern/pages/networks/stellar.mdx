@@ -1,9 +1,9 @@
 ---
 title: Stellar
-description: Taking payments on Stellar, in beta on testnet.
+description: Taking payments on Stellar, in beta on mainnet.
 ---
 
-Kite takes payments on Stellar the same way as on other chains: every payment gets its own contract, at an address known before anyone pays. Stellar is in beta, and only offered on testnet servers for now.
+Kite takes payments on Stellar the same way as on other chains: every payment gets its own contract, at an address known before anyone pays. Stellar is in beta on mainnet.
 
 ## How it differs
 
@@ -67,8 +67,9 @@ Agents pay with x402 on Stellar by signing a Soroban authorization for one token
 
 ## Supported networks
 
-| Network         | Network id        | Native token | Swaps    | Status |
-| --------------- | ----------------- | ------------ | -------- | ------ |
-| Stellar Testnet | `stellar:testnet` | XLM          | Soroswap | Beta   |
+| Network         | Network id        | Native token | Swaps    | Status  |
+| --------------- | ----------------- | ------------ | -------- | ------- |
+| Stellar         | `stellar:pubnet`  | XLM          | None     | Beta    |
+| Stellar Testnet | `stellar:testnet` | XLM          | Soroswap | Testnet |
 
-There's no mainnet yet: Stellar mainnet will be added later.
+Stellar mainnet has no Soroswap router configured yet, so customers pay there in the settlement token.
