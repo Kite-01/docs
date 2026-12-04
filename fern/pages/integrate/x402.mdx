@@ -158,7 +158,7 @@ x402({ ...options, description: "Today's article", paywall: paywall() });
 
 <Step title="Unpaid">
 
-The client gets `402` with the standard `PAYMENT-REQUIRED` header and body. It has one offer per chain, each opened with [`POST /api/quotes`](/api-reference) priced in your currency, then `POST /api/x402/pay`.
+The client gets `402` with the standard `PAYMENT-REQUIRED` header and body. It has one offer per chain, each opened with [`POST /api/quotes`](/api-reference) priced in your currency with `"channel": "x402"`, then `POST /api/x402/pay`.
 
 </Step>
 
@@ -179,6 +179,14 @@ The route runs, and its response carries `PAYMENT-RESPONSE` with the settlement 
 If Kite refuses a payment, for example because the amount is wrong or the offer has expired, the client gets `402` again, with Kite's message in `error`. A payment that's still confirming gets `402` with only its `PAYMENT-RESPONSE`. The client can then retry with the same payment instead of paying twice.
 
 A chain Kite can't price is left out of the offers for a minute, with a warning in your logs. That happens when its fees are more than the price, or when no swap quote is available at that moment.
+
+x402 has to be on for your app and each chain first: see [Turning x402 on](/payments/x402#turning-x402-on). When it isn't, Kite answers `403` and the warning names the level that's off, such as `x402 isn't enabled for this app` or `This app doesn't accept x402 on Base`. If no chain is left, the route can't be paid and the client gets that reason. On the hosted Kite, x402 is open on testnet and on request on mainnet: see [Hosted Kite](/hosted#x402).
+
+<Info>
+
+From this version, `@kite-01/x402` needs a Kite server with quote channels: `/x402/pay` only takes x402 quotes, and an older server may reject the `channel` field.
+
+</Info>
 
 ## Counting each payment once
 

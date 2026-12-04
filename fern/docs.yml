@@ -149,7 +149,7 @@ navigation:
             icon: fa-regular fa-arrow-right-arrow-left
             path: pages/payments/transfers.mdx
           - page: Payouts
-            icon: fa-regular fa-money-bill-transfer
+            icon: fa-regular fa-share-from-square
             path: pages/payments/payouts.mdx
           - page: Fees
             icon: fa-regular fa-percent

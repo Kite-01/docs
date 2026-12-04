@@ -15,18 +15,21 @@ Customers can pay with any listed token. Tokens other than the settlement token 
 
 ## Configuration
 
-![The configuration form of a chain](/assets/screenshots/chain-detail.png)
+| Field                   | What it does                                                                                                                                                                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **KiteFactory address** | Your own Kite factory on this network, with your server's operator as its operator. See [deploying a factory](/contracts/overview#deploying-a-factory).                                                                                                                         |
+| **Settlement token**    | What payments are settled in, such as USDC. Add it in Tokens first.                                                                                                                                                                                                             |
+| **USD-pegged token**    | A token worth $1, used to value payments in USD for quotes, fees and stats. Usually the same USDC.                                                                                                                                                                              |
+| **Slippage**            | How far, in basis points, a swap may fall short of the quoted price. `100` is 1%.                                                                                                                                                                                               |
+| **Max gas price**       | Optional ceiling, in wei, on the gas price the operator will pay.                                                                                                                                                                                                               |
+| **RPC URLs**            | Your own RPC endpoints, one per line. Public RPCs are used as a fallback, but they're rate-limited, so use your own in production.                                                                                                                                              |
+| **Deposit notifiers**   | Optional. Which [providers](/server/providers) watch this chain for deposits. Only providers with keys set, and that support the chain, can be used.                                                                                                                            |
+| **Gas sponsors**        | Optional. Which provider pays the operator's gas on this chain.                                                                                                                                                                                                                 |
+| **Supports x402**       | Whether Kite allows [x402](/payments/x402#turning-x402-on) on this chain at all. Off for a new chain. The operator pays the gas of every x402 payment, so turn it on only where gas is cheap enough for the payments you expect. Apps still need x402 on and the chain allowed. |
 
-| Field                   | What it does                                                                                                                                            |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **KiteFactory address** | Your own Kite factory on this network, with your server's operator as its operator. See [deploying a factory](/contracts/overview#deploying-a-factory). |
-| **Settlement token**    | What payments are settled in, such as USDC. Add it in Tokens first.                                                                                     |
-| **USD-pegged token**    | A token worth $1, used to value payments in USD for quotes, fees and stats. Usually the same USDC.                                                      |
-| **Slippage**            | How far, in basis points, a swap may fall short of the quoted price. `100` is 1%.                                                                       |
-| **Max gas price**       | Optional ceiling, in wei, on the gas price the operator will pay.                                                                                       |
-| **RPC URLs**            | Your own RPC endpoints, one per line. Public RPCs are used as a fallback, but they're rate-limited, so use your own in production.                      |
-| **Deposit notifiers**   | Optional. Which [providers](/server/providers) watch this chain for deposits. Only providers with keys set, and that support the chain, can be used.    |
-| **Gas sponsors**        | Optional. Which provider pays the operator's gas on this chain.                                                                                         |
+A chain can [pay out](/payments/payouts) through CCTP when the registry gives it a CCTP domain (`descriptors.CCTP`) and Circle's contracts (`contracts.CCTP`), and its settlement token is its native USDC. The chain's page shows its domain and contracts, and why it can't pay out otherwise.
+
+![A chain whose settlement token isn't native USDC](/assets/screenshots/chain-detail.png)
 
 Where payments settle isn't part of the chain: each app sets its own address on every chain it accepts. See [Apps](/payments/apps).
 
@@ -36,7 +39,6 @@ What Kite can do on a chain depends on the providers that support it:
 
 - **On chains without a deposit notifier**, deposits are found by a balance check every minute, and deposit webhooks aren't sent.
 - **On chains without a gas sponsor**, the operator wallet pays the gas.
-- **On chains NEAR Intents doesn't support**, payments settle to the app's address on that chain, even when the app has a [payout](/payments/payouts) set.
 - **On EVM chains whose settlement token doesn't support EIP-3009**, there's no [x402](/payments/x402), so agents can't pay there.
 - **On NEAR, Stellar and Gno.land**, deposits are found by the balance check, and the operator pays the fees. Each is in beta: see [NEAR](/networks/near), [Stellar](/networks/stellar) and [Gno.land](/networks/gno).
 
@@ -51,3 +53,13 @@ Payment links can be priced in USD out of the box. To price in another currency,
 ## Turning a chain off
 
 The **Active** switch hides a chain from checkout without losing its configuration.
+
+### Chain states
+
+The Chains list shows each chain's state, and announces every change to [system webhooks](/integrate/webhooks#chain-events):
+
+- **Live**: in the server's registry, active, not deleted and configured. Sent when the last of these becomes true, and when a deactivated chain is turned back on.
+- **Deactivated**: a Live chain turned off, or dropped from the registry by a deploy.
+- **Deleted**: the chain was deleted.
+
+x402 runs only on a Live chain, whatever its x402 switch says. Through the API, `PATCH /api/chains/{id}` with `{ "x402Enabled": true }` flips the switch alone, without re-checking the rest of the configuration.

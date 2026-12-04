@@ -16,14 +16,13 @@ A server offers mainnets by default, and testnets when it runs with `KITE_IS_TES
 
 ## How they compare
 
-|                          | EVM                                        | NEAR                                | Stellar                              | Gno.land                                 |
-| ------------------------ | ------------------------------------------ | ----------------------------------- | ------------------------------------ | ---------------------------------------- |
-| **Pay-in address**       | A contract, deployed when it settles       | An account, created when it settles | A contract, deployed when it settles | A sub-realm address; nothing is deployed |
-| **Customers pay with**   | Any wallet or exchange                     | Any wallet or exchange              | Wallets that can send to a contract  | Adena, any wallet, or an exchange        |
-| **Swaps**                | Uniswap V3, or V2                          | Rhea                                | Soroswap                             | GnoSwap, between GRC20s                  |
-| **Deposits found by**    | QuickNode or Alchemy, or the balance check | The balance check                   | The balance check                    | The balance check                        |
-| **Gas**                  | Alchemy or thirdweb, or the operator       | The operator                        | The operator                         | The operator; the customer pays to send  |
-| **x402**                 | EIP-3009 tokens                            | NEP-141 tokens                      | Every token                          | GNOT; the agent pays its gas             |
-| **NEAR Intents payouts** | On most mainnets                           | On mainnet                          | Not yet                              | No                                       |
+|                        | EVM                                        | NEAR                                | Stellar                              | Gno.land                                 |
+| ---------------------- | ------------------------------------------ | ----------------------------------- | ------------------------------------ | ---------------------------------------- |
+| **Pay-in address**     | A contract, deployed when it settles       | An account, created when it settles | A contract, deployed when it settles | A sub-realm address; nothing is deployed |
+| **Customers pay with** | Any wallet or exchange                     | Any wallet or exchange              | Wallets that can send to a contract  | Adena, any wallet, or an exchange        |
+| **Swaps**              | Uniswap V3, or V2                          | Rhea                                | Soroswap                             | GnoSwap, between GRC20s                  |
+| **Deposits found by**  | QuickNode or Alchemy, or the balance check | The balance check                   | The balance check                    | The balance check                        |
+| **Gas**                | Alchemy or thirdweb, or the operator       | The operator                        | The operator                         | The operator; the customer pays to send  |
+| **x402**               | EIP-3009 tokens                            | NEP-141 tokens                      | Every token                          | GNOT; the agent pays its gas             |
 
 The balance check looks at every open transfer's address once a minute. The server's [chain registry](https://github.com/Kite-01/server/blob/main/src/shared/chains/registry.ts) is the source for every network listed in these pages.

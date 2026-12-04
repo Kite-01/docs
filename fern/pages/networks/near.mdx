@@ -12,7 +12,6 @@ Kite takes payments on NEAR the same way as on other chains: every payment gets 
 - **Deposits are found by the balance check** every minute; there are no deposit notifiers or deposit webhooks.
 - **The operator pays every fee itself.** There are no gas sponsors.
 - **Agents pay with [x402](/payments/x402)** by signing a delegated `ft_transfer`, which Kite relays as a meta transaction, so they need no NEAR. Any NEP-141 token works; native NEAR doesn't.
-- **NEAR Intents** can deliver NEAR mainnet payments as one token on another chain: see [Payouts](/payments/payouts). It has no testnet.
 
 ## Costs
 
@@ -28,7 +27,7 @@ NEAR's contracts are in [Kite-01/near-contracts](https://github.com/Kite-01/near
 
 ## Supported networks
 
-| Network      | Network id     | Native token | Swaps | NEAR Intents payouts | Status |
-| ------------ | -------------- | ------------ | ----- | -------------------- | ------ |
-| NEAR         | `near:mainnet` | NEAR         | Rhea  | Yes                  | Beta   |
-| NEAR Testnet | `near:testnet` | NEAR         | Rhea  | No                   | Beta   |
+| Network      | Network id     | Native token | Swaps | Status |
+| ------------ | -------------- | ------------ | ----- | ------ |
+| NEAR         | `near:mainnet` | NEAR         | Rhea  | Beta   |
+| NEAR Testnet | `near:testnet` | NEAR         | Rhea  | Beta   |

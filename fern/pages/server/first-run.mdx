@@ -17,7 +17,7 @@ Open your server's URL and sign in with your `KITE_ROOT_KEY`.
 
 <Step title="Add provider keys">
 
-Under **Providers**, add keys for the services you want: a deposit notifier, so payments settle the moment they land; a gas sponsor, so the operator wallet doesn't pay gas; and NEAR Intents, for [payouts](/payments/payouts). All of them are optional. [Providers](/server/providers) explains what changes without each.
+Under **Providers**, add keys for the services you want: a deposit notifier, so payments settle the moment they land; and a gas sponsor, so the operator wallet doesn't pay gas. Both are optional. [Providers](/server/providers) explains what changes without each.
 
 ![The Providers page, with each provider and the keys it needs](/assets/screenshots/providers.png)
 
@@ -51,9 +51,9 @@ The chain shows as **Configured** once it has everything it needs.
 
 <Step title="Create an app">
 
-Under **Apps**, create one for your business or project. Checkout shows its name, icon and links to customers. To receive every payment as one token on one chain, set a payout under **Additional information**; see [Payouts](/payments/payouts).
+Under **Apps**, create one for your business or project. Checkout shows its name, icon and links to customers. Each payment settles to the app's address on the chain it was paid on, set under the app's **Chains**.
 
-![Editing an app, with its payout token and address under Additional information](/assets/screenshots/app-edit.png)
+![Editing an app: its name, icon, links and x402 access](/assets/screenshots/app-edit.png)
 
 </Step>
 

@@ -47,13 +47,13 @@ Each delivery is a `POST` with a JSON body:
 }
 ```
 
-| Field                 | Description                                                                                |
-| --------------------- | ------------------------------------------------------------------------------------------ |
-| `id`                  | This delivery. Each retry has a new one.                                                   |
-| `eventId`             | The event. The same across retries: use it to ignore repeats.                              |
-| `category`            | `Transfer`, `Deposit`, `Recovery` or `ExcessRefund`.                                       |
-| `previous`, `current` | The status before and after.                                                               |
-| `data`                | For transfers, the transfer with its quote, the quote's tokens, customer and payment link. |
+| Field                 | Description                                                                                                     |
+| --------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `id`                  | This delivery. Each retry has a new one.                                                                        |
+| `eventId`             | The event. The same across retries: use it to ignore repeats.                                                   |
+| `category`            | `Transfer`, `Deposit`, `Recovery`, `ExcessRefund` or `Payout`; `Chain` for [system webhooks](#system-webhooks). |
+| `previous`, `current` | The status before and after.                                                                                    |
+| `data`                | For transfers, the transfer with its quote, the quote's tokens, customer and payment link.                      |
 
 And these headers:
 
@@ -137,6 +137,60 @@ def verify(body: bytes, signature: str, timestamp: str, secret: str) -> bool:
     ).hexdigest()
     return hmac.compare_digest(expected, signature)
 ```
+
+## System webhooks
+
+Some events belong to the whole server rather than to an app. A **system webhook** hears them. It belongs to no app, and only the root key can manage it, in the dashboard's **System webhooks** section under Webhooks, or through the API:
+
+| Request                                    | What it does                                      |
+| ------------------------------------------ | ------------------------------------------------- |
+| `GET /api/webhooks/system`                 | List system webhooks.                             |
+| `POST /api/webhooks/system`                | Create one, with the same body as an app webhook. |
+| `PATCH /api/webhooks/system/{id}`          | Change its URL, label, events or retries.         |
+| `DELETE /api/webhooks/system/{id}`         | Delete it.                                        |
+| `GET /api/webhooks/system/{id}/deliveries` | Its delivery attempts.                            |
+
+Deliveries are signed and retried exactly as for app webhooks. A system webhook only takes system categories, and an app webhook can't take them. System events never appear in an app's events.
+
+### Chain events
+
+The `Chain` category tells you when a chain comes and goes:
+
+| Status        | When                                                                                                                                           |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Live`        | The chain becomes usable: in the server's registry, active, not deleted and configured. Sent again when a deactivated chain is turned back on. |
+| `Deactivated` | A Live chain is turned off, or a deploy removes it from the registry (`reason` says so).                                                       |
+| `Deleted`     | The chain is deleted. Final.                                                                                                                   |
+
+An edit that leaves a chain Live sends nothing. Changes that arrive with a deploy are announced once when the server starts.
+
+```json
+{
+  "category": "Chain",
+  "previous": { "status": null },
+  "current": { "status": "Live" },
+  "data": {
+    "chainId": "0a4b471a-…",
+    "caip2Id": "eip155:8453",
+    "name": "Base",
+    "testnet": false,
+    "beta": false,
+    "settlementToken": {
+      "symbol": "USDC",
+      "decimals": 6,
+      "address": "0x8335…2913"
+    },
+    "x402": true,
+    "CCTPPayout": true
+  }
+}
+```
+
+`x402` is the chain-level [x402](/payments/x402#turning-x402-on) switch, and `CCTPPayout` says whether payments there can be [paid out](/payments/payouts). In the SDK, `WebhookEvent` covers `Chain`, with `ChainEventData` and `ChainStatus` for its data.
+
+### Payout events
+
+The `Payout` category follows a transfer's [payout](/payments/payouts#statuses) through `Burned`, `Delivered`, `Fallback` and `Failed`. Its data is the payout with its `transferId`; in the SDK, `PayoutEventData`.
 
 ## Retries
 

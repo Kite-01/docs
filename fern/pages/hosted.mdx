@@ -24,13 +24,20 @@ When that works end to end, switch your backend's base URL and API keys to mainn
 
 ## Getting paid
 
-Customers pay in any token the instance supports. Every payment settles in USDC, which Kite holds and pays out to you on your settlement schedule.
+Customers pay in any token the instance supports. Each payment settles to your app's address on the chain it was paid on.
 
 This is the difference from running your own server, where each payment settles straight to an address you set. See [How Kite works](/how-kite-works).
 
 ## Pricing
 
 The hosted instances charge 0.5% of each payment, never more than $25 on Ethereum and $5 on other chains. Current pricing is always on [usekite.site](https://usekite.site/#pricing).
+
+## x402
+
+[x402](/payments/x402) payments cost Kite gas, so they're switched on per app:
+
+- **Testnet:** every app may use x402 on every Live chain, including new ones as they go Live. Turn it on for each of your app's chains under **Settings**; it starts off.
+- **Mainnet:** on request. Email [hi@usekite.site](mailto:hi@usekite.site?subject=Enable%20x402) with your app's name and ID, and Kite turns it on and allows the chains for your app. You then turn it on per chain.
 
 ## Using the API
 

@@ -12,7 +12,6 @@ On EVM networks, every payment runs through its own contract, deployed by your *
 - **Deposits are found** by a deposit notifier, QuickNode or Alchemy, the moment they land, with a deposit webhook. Without one, by the balance check every minute.
 - **Gas** is paid by a gas sponsor, Alchemy or thirdweb, or else by the operator wallet.
 - **Agents pay with [x402](/payments/x402)** by signing an EIP-3009 authorization, which Kite submits, so they need no gas. Only settlement tokens that support EIP-3009, such as USDC, can take x402.
-- **NEAR Intents** can deliver payments from most mainnets as one token on another chain: see [Payouts](/payments/payouts).
 
 ## Your server's address
 
@@ -20,21 +19,21 @@ The operator is the first account of `KITE_OPERATOR_MNEMONIC`, `m/44'/60'/0'/0/0
 
 ## Mainnets
 
-| Network         | Network id          | Native token | Swaps      | Deposit notifiers  | NEAR Intents payouts |
-| --------------- | ------------------- | ------------ | ---------- | ------------------ | -------------------- |
-| Ethereum        | `eip155:1`          | ETH          | Uniswap V3 | QuickNode, Alchemy | Yes                  |
-| OP Mainnet      | `eip155:10`         | ETH          | Uniswap V3 | QuickNode, Alchemy | Yes                  |
-| BNB Smart Chain | `eip155:56`         | BNB          | Uniswap V3 | QuickNode, Alchemy | Yes                  |
-| Polygon         | `eip155:137`        | POL          | Uniswap V3 | QuickNode, Alchemy | Yes                  |
-| Robinhood Chain | `eip155:4663`       | ETH          | Uniswap V3 | QuickNode, Alchemy | Yes                  |
-| Base            | `eip155:8453`       | ETH          | Uniswap V3 | QuickNode, Alchemy | Yes                  |
-| Arbitrum One    | `eip155:42161`      | ETH          | Uniswap V3 | QuickNode, Alchemy | Yes                  |
-| Monad           | `eip155:143`        | MON          | Uniswap V3 | QuickNode, Alchemy | Yes                  |
-| Zora            | `eip155:7777777`    | ETH          | Uniswap V3 | QuickNode, Alchemy | No                   |
-| Unichain        | `eip155:130`        | ETH          | Uniswap V3 | QuickNode, Alchemy | No                   |
-| Arc             | `eip155:5042`       | USDC         | Uniswap V3 | QuickNode, Alchemy | No                   |
-| Aurora          | `eip155:1313161554` | ETH          | Uniswap V2 | None               | No                   |
-| Avalanche       | `eip155:43114`      | AVAX         | Uniswap V3 | QuickNode, Alchemy | Yes                  |
+| Network         | Network id          | Native token | Swaps      | Deposit notifiers  |
+| --------------- | ------------------- | ------------ | ---------- | ------------------ |
+| Ethereum        | `eip155:1`          | ETH          | Uniswap V3 | QuickNode, Alchemy |
+| OP Mainnet      | `eip155:10`         | ETH          | Uniswap V3 | QuickNode, Alchemy |
+| BNB Smart Chain | `eip155:56`         | BNB          | Uniswap V3 | QuickNode, Alchemy |
+| Polygon         | `eip155:137`        | POL          | Uniswap V3 | QuickNode, Alchemy |
+| Robinhood Chain | `eip155:4663`       | ETH          | Uniswap V3 | QuickNode, Alchemy |
+| Base            | `eip155:8453`       | ETH          | Uniswap V3 | QuickNode, Alchemy |
+| Arbitrum One    | `eip155:42161`      | ETH          | Uniswap V3 | QuickNode, Alchemy |
+| Monad           | `eip155:143`        | MON          | Uniswap V3 | QuickNode, Alchemy |
+| Zora            | `eip155:7777777`    | ETH          | Uniswap V3 | QuickNode, Alchemy |
+| Unichain        | `eip155:130`        | ETH          | Uniswap V3 | QuickNode, Alchemy |
+| Arc             | `eip155:5042`       | USDC         | Uniswap V3 | QuickNode, Alchemy |
+| Aurora          | `eip155:1313161554` | ETH          | Uniswap V2 | None               |
+| Avalanche       | `eip155:43114`      | AVAX         | Uniswap V3 | QuickNode, Alchemy |
 
 ## Testnets
 
