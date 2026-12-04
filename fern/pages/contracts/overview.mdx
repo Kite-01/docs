@@ -19,6 +19,10 @@ A transfer's terms determine its contract's address: who's paid, in which token,
 
 Swaps go through a Uniswap V3 pool, or a V2 pair on chains without Uniswap V3. A transfer's contract can only be driven by the factory, can't be re-initialised, and settles or refunds exactly once. A refund the refund address can't accept, such as a contract that rejects ETH, doesn't block anything: the amount stays for the operator to recover, and the `Refunded` event reports what was actually sent.
 
+### CCTP payouts
+
+A transfer can carry a CCTP leg: Circle's TokenMessenger, the destination domain, the mint recipient and caller, hook data, the max fee and the finality threshold. At settlement the contract burns the net amount through `depositForBurn` (or `depositForBurnWithHook`) and emits `CCTPBurned`. If the burn reverts, it emits `CCTPFailed` and pays `settlementRecipient` instead, so a payment never gets stuck. The leg is part of the transfer's terms, so it's part of the address too. On Stellar the same leg burns through the TokenMessengerMinter (events `cctp_burned` and `cctp_failed`), and dust below CCTP's precision goes to `settlementRecipient`. A leg needs an ERC-20 settlement token. See [Payouts](/payments/payouts).
+
 The admin grants the operator role; the operator is your server's operator wallet.
 
 ## Upgrades

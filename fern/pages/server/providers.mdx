@@ -35,5 +35,9 @@ Changing a notifier's key makes Kite forget the webhooks it made with the old ke
 A gas sponsor pays the gas for the operator's transactions: settlements, refunds and recoveries.
 
 - Choose it in the chain's configuration. Kite checks that the provider can sponsor gas on that chain before saving.
-- **On a chain without a gas sponsor**, the operator wallet pays the gas, so it needs some of the chain's native token.
+- **On a chain without a gas sponsor**, the operator wallet pays the gas, so it needs some of the chain's native token. The dashboard warns when it runs low: a banner on the overview, and an icon next to the chain in the chains list.
 - A refund or recovery can also [opt out](/payments/refunds-and-recovery) of the sponsor, and the operator wallet pays.
+
+![The overview warning that the operator is low on gas on one chain](/assets/screenshots/low-gas-overview.png)
+
+![The chains list, with the low gas icon next to Polygon and its balance in the tooltip](/assets/screenshots/low-gas-chains.png)

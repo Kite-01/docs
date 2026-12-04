@@ -24,8 +24,6 @@ Only the root key can create or list apps. Through the API, call `POST /api/apps
 
 An app takes payments only on the chains it has turned on, each with the address its payments settle to there. Open the app and go to **Chains**:
 
-![An app's Chains page: each configured chain, whether the app accepts it, and its address there](/assets/screenshots/app-chains.png)
-
 - New chains start off for every app.
 - Quotes, checkout and x402 only offer the chains an app accepts.
 - The address also receives the app's fees that have no address of their own.
@@ -46,9 +44,19 @@ Through the API, any key of the app can list its chains; changing them needs `Ap
 | `DELETE /api/apps/chains/{chainId}` | Stop accepting a chain.                                        |
 | `PATCH /api/apps/chains/{chainId}`  | Accept x402 on the chain, or stop: `{ "x402Enabled": true }`.  |
 
+### Chains without a payout
+
+When the app has a [payout](/payments/payouts) set, chains that can't pay out carry a **No payout** badge and are listed last, and adding one asks first: payments there settle to the address you enter, on that chain. The API accepts the chain as usual, with `CCTPPayout: false`.
+
+![An app's chains with a payout set](/assets/screenshots/app-chains.png)
+
 ### x402 on each chain
 
 Each chain has an **x402** switch, off to start with. It can be turned on only on the chains the root key has allowed for the app, and only when the app may use x402 at all; otherwise it's disabled with the reason. `GET /api/apps/chains` shows both: `x402Allowed` (the root key's side) and `x402Enabled` (the app's choice). See [Turning x402 on](/payments/x402#turning-x402-on).
+
+## Payout
+
+An app can collect payments from every chain in USDC on one chain. See [Payouts](/payments/payouts).
 
 ## Inside an app
 
