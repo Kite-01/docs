@@ -54,13 +54,14 @@ After the payment settles, the URL's response is shown exactly as it came, as if
 
 The payer picks from the chains in the `402` that a browser wallet can pay on. Any chain of these kinds that your app takes works without changes to the package:
 
-| Networks    | Wallets                                                                          | What the wallet signs                   |
-| ----------- | -------------------------------------------------------------------------------- | --------------------------------------- |
-| `eip155:*`  | RainbowKit, as Kite's checkout sets it up: installed wallets and Coinbase Wallet | An EIP-3009 `transferWithAuthorization` |
-| `stellar:*` | Stellar Wallets Kit: Freighter, xBull, Hana, Albedo and more                     | A Soroban auth entry; Kite pays the fee |
-| `gno:*`     | Adena                                                                            | A bank send of `ugnot`, not broadcast   |
+| Networks    | Wallets                                                                          | What the wallet signs                        |
+| ----------- | -------------------------------------------------------------------------------- | -------------------------------------------- |
+| `eip155:*`  | RainbowKit, as Kite's checkout sets it up: installed wallets and Coinbase Wallet | An EIP-3009 `transferWithAuthorization`      |
+| `stellar:*` | Stellar Wallets Kit: Freighter, xBull, Hana, Albedo and more                     | A Soroban auth entry; Kite pays the fee      |
+| `gno:*`     | Adena                                                                            | A bank send of `ugnot`, not broadcast        |
+| `near:*`    | near-connect, offering only wallets that sign delegate actions, such as Meteor   | A delegated `ft_transfer`; Kite pays the gas |
 
-NEAR isn't offered on the page: NEAR's browser wallets can't sign the delegate action an x402 payment needs. Agents can still pay on NEAR.
+On NEAR, only wallets that can sign a delegate action are listed. Most NEAR wallets can't yet, so a payer without one picks another chain.
 
 ## Paying from your own page
 
@@ -71,12 +72,13 @@ import {
   evmWallet,
   stellarWallet,
   gnoWallet,
+  nearWallet,
   submit,
 } from "@kite-01/paywall/wallets";
 
 // chains: the viem chains this wallet may pay on
 const wallet = evmWallet({ name: "MetaMask", address, provider, chains });
-// or stellarWallet({ name, address, signAuthEntry }), or gnoWallet({ adena, address })
+// or stellarWallet({ name, address, signAuthEntry }), gnoWallet({ adena, address }) or nearWallet({ name, address, signer })
 
 const requirements = paymentRequired.accepts[0];
 const balance = await wallet.balance(requirements); // base units, or null
@@ -107,7 +109,7 @@ The page loads its script, fonts and RainbowKit's stylesheet from this version o
 paywall({ scriptUrl: "/paywall/paywall.js" });
 ```
 
-Otherwise there's nothing to set. The page has one inline JSON `<script>`, which isn't executed, and an inline `<style>`. Allow `scriptUrl`'s origin in `script-src`, `style-src` and `font-src`, `'unsafe-inline'` in `style-src`, wallet and chain icons in `img-src`, and the chains' public RPCs and your own origin in `connect-src`.
+Otherwise there's nothing to set. The page has one inline JSON `<script>`, which isn't executed, and an inline `<style>`. Allow `scriptUrl`'s origin in `script-src`, `style-src` and `font-src`, `'unsafe-inline'` in `style-src`, wallet and chain icons in `img-src`, and the chains' public RPCs and your own origin in `connect-src`. For NEAR, near-connect also loads its wallet list from `raw.githubusercontent.com` and opens the chosen wallet in a frame.
 
 ## Example
 
