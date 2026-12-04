@@ -31,7 +31,7 @@ Kite never holds the funds: the contract either burns them to your payout addres
 
 ## Statuses
 
-A transfer's `payout` shows where it is, and each step sends a `Payout` [webhook](/integrate/webhooks).
+A transfer's `payout` shows where it is. `Burned`, `Delivered`, `Fallback` and `Failed` each send a `Payout` [webhook](/integrate/webhooks).
 
 | Status      | Meaning                                                                                                                                                         |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -43,6 +43,10 @@ A transfer's `payout` shows where it is, and each step sends a `Payout` [webhook
 | `Failed`    | Kite couldn't get the attestation or mint; `attested` says which. The burned USDC is safe; the root key can retry with `POST /api/transfers/{id}/payout/retry`. |
 
 ![A transfer's payout, with the burn and mint transactions](/assets/screenshots/transfer-payout.png)
+
+In the dashboard, a transfer's page shows each step, and a settled transfer whose payout is still on its way carries the current step's icon on its status badge.
+
+If Kite loses track of a settlement after it lands, as after a restart, the next attempt reads the contract, replays that transaction and carries on with the payout.
 
 ## When a payment isn't paid out
 

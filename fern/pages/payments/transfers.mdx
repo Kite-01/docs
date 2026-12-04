@@ -29,7 +29,7 @@ A transfer is one payment of a quote. It has its own pay-in address, which is th
 | ------------------ | --------------------------------------------------------------------------------------------------------------- |
 | `settlement`       | `Payout` when the net amount goes to the app's [payout](/payments/payouts), `Local` when it stays on the chain. |
 | `settlementReason` | Why it stayed: `NoPayoutSet`, `NoCctpRoute` or `SettlementTokenNotUsdc`.                                        |
-| `payout`           | The CCTP payout, when there is one: its status, amount, fee, and the burn and mint transactions.                |
+| `payout`           | The CCTP payout, when there is one: its status, amount, fee, the burn and mint transactions, and `attested`.    |
 
 ## The timeline
 
