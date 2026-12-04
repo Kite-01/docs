@@ -152,6 +152,24 @@ import { paywall } from "@kite-01/paywall";
 x402({ ...options, description: "Today's article", paywall: paywall() });
 ```
 
+## Examples
+
+[Kite-01/examples](https://github.com/Kite-01/examples) sells a short article for £0.35 with this middleware and the paywall, on Kite's testnet. Open one in a browser to pay as a person, or request it as JSON to see what an agent gets:
+
+| Stack              | Live                                                                 |
+| ------------------ | -------------------------------------------------------------------- |
+| Hono               | [hono.paywall.usekite.tech](https://hono.paywall.usekite.tech)       |
+| Express            | [express.paywall.usekite.tech](https://express.paywall.usekite.tech) |
+| Elysia             | [elysia.paywall.usekite.tech](https://elysia.paywall.usekite.tech)   |
+| Next.js            | [nextjs.paywall.usekite.tech](https://nextjs.paywall.usekite.tech)   |
+| Cloudflare Workers | [worker.paywall.usekite.tech](https://worker.paywall.usekite.tech)   |
+
+```sh
+curl -i -H "Accept: application/json" https://hono.paywall.usekite.tech
+```
+
+The repository also has a Fastify server, and an agent that pays any of them.
+
 ## What happens on a request
 
 <Steps>
