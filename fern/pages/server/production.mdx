@@ -112,5 +112,5 @@ Back up the database and keep `KITE_ENCRYPTION_KEY` with it: without the key, th
 ## Monitoring
 
 - `GET /api/overview/info` with the root key answers when the server and database are up.
-- Watch your gas sponsor's balance or policy limits, or the operator wallet's balance on chains without a sponsor, so settlements don't stall. `GET /api/overview/gas` with the root key gives the operator's balance on each chain, with `low: true` where it pays its own gas and has too little left for a few more settlements. The dashboard shows the same warning on the overview, the chains list and the chain's page.
+- Watch your gas sponsor's balance or policy limits, or the operator wallet's balance on chains without a sponsor, so settlements don't stall. `GET /api/overview/gas` with the root key gives the operator's balance on each chain, with `low: true` where it pays its own gas and has too little left for a few more settlements. The dashboard shows the same warning on the overview and the chains list.
 - Failed webhook deliveries are listed on each webhook in the dashboard.
