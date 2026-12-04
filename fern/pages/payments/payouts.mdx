@@ -33,14 +33,14 @@ Kite never holds the funds: the contract either burns them to your payout addres
 
 A transfer's `payout` shows where it is, and each step sends a `Payout` [webhook](/integrate/webhooks).
 
-| Status      | Meaning                                                                                                                                  |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `Pending`   | The transfer hasn't settled yet.                                                                                                         |
-| `Burned`    | Burned on the source chain; waiting for Circle's attestation.                                                                            |
-| `Attested`  | Circle attested the burn; the mint is on its way.                                                                                        |
-| `Delivered` | **Paid out.** The USDC is at your payout address.                                                                                        |
-| `Fallback`  | The burn failed, so the payment settled to the app's address on the source chain instead.                                                |
-| `Failed`    | Kite couldn't get the attestation or mint. The burned USDC is safe; the root key can retry with `POST /api/transfers/{id}/payout/retry`. |
+| Status      | Meaning                                                                                                                                                         |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Pending`   | The transfer hasn't settled yet.                                                                                                                                |
+| `Burned`    | Burned on the source chain; waiting for Circle's attestation.                                                                                                   |
+| `Attested`  | Circle attested the burn; the mint is on its way.                                                                                                               |
+| `Delivered` | **Paid out.** The USDC is at your payout address.                                                                                                               |
+| `Fallback`  | The burn failed, so the payment settled to the app's address on the source chain instead.                                                                       |
+| `Failed`    | Kite couldn't get the attestation or mint; `attested` says which. The burned USDC is safe; the root key can retry with `POST /api/transfers/{id}/payout/retry`. |
 
 ![A transfer's payout, with the burn and mint transactions](/assets/screenshots/transfer-payout.png)
 
