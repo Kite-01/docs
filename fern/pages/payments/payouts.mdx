@@ -48,4 +48,4 @@ A transfer's `payout` shows where it is, and each step sends a `Payout` [webhook
 
 Chains without a CCTP route keep settling to the app's address on their own chain, and so do chains whose settlement token isn't their native USDC. Nothing is blocked: you can still accept payments there, and the dashboard shows a **No payout** badge and asks before you add such a chain.
 
-`cctpPayout` on `GET /api/chains`, `GET /api/chains/supported` and `GET /api/apps/chains` says which chains pay out. The list grows as Circle adds chains to CCTP. A transfer's `settlement` (`Payout` or `Local`) and `settlementReason` say what happened to it.
+`CCTPPayout` on `GET /api/chains`, `GET /api/chains/supported` and `GET /api/apps/chains` says which chains pay out. The list grows as Circle adds chains to CCTP. A transfer's `settlement` (`Payout` or `Local`) and `settlementReason` say what happened to it.
