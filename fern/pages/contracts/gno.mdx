@@ -1,0 +1,38 @@
+---
+title: Gno.land contracts
+description: The kite realm that takes every payment on Gno.land.
+---
+
+On Gno.land one `kite` realm takes every payment. Nothing is deployed per payment: each transfer's deposit address is a sub-realm address of the realm, `chain.DerivePkgSubAddr(realm, "t/" + sha256(transfer))`, which only the realm can act as. The source is at [Kite-01/gno-contracts](https://github.com/Kite-01/gno-contracts).
+
+## A payment's life
+
+1. **Predict**: anyone can compute the deposit address offline, or read it from `DepositAddress(transfer)`.
+2. **Pay**: the customer sends GNOT as a bank send, or a GRC20 with its own `Transfer`. Nothing needs to exist at the address first.
+3. **Settle**: `Settle(transfer)` recomputes the hash and, as the deposit address, returns any overpayment, swaps through GnoSwap if the customer paid another GRC20, pays each fee and sends the rest to the merchant.
+
+Every call is one transaction, in full or not at all. `Refund` and `Recover` work as on every network: see [Contracts](/contracts/overview#what-every-network-shares).
+
+## The realm
+
+| Function                                       | Who                           | What it does                                                                    |
+| ---------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------- |
+| `Settle(transfer)`                             | operator                      | Settles. Fails until the amount has arrived, after expiry, and below `min_out`. |
+| `Refund(transfer)`                             | operator; anyone after expiry | Sends the whole deposit to the refund address.                                  |
+| `Recover(transfer, token, destination)`        | operator                      | Sends all of `token` to `destination`, or the refund address.                   |
+| `Status(transfer)`, `DepositAddress(transfer)` | view                          | `Open`, `Settled` or `Refunded`, and the address to pay.                        |
+| `GrantOperator`, `RevokeOperator`, `SetAdmin`  | admin                         | Manages roles. The admin starts as the deployer.                                |
+
+A transfer is a canonical string, `kite1;id=…;token=…;amount=…;…`, so it has exactly one hash and one address. `Render("t/<hash>")` shows a transfer in gnoweb. The `gno.land/p/<ns>/kite` package holds the encoding and address, so other realms can import it to pay a Kite link.
+
+## Swaps and GNOT
+
+Swaps run between GRC20s on GnoSwap, held to a minimum output. A realm can't wrap or unwrap GNOT, so a transfer paid in GNOT settles in GNOT, and one that swaps is paid and settled in GRC20s.
+
+## Upgrades
+
+Gno.land packages can't be changed once they're on-chain, so a new version of the realm goes to a new path.
+
+## Deploying the realm
+
+The steps are on [Gno.land](/networks/gno#deploying-the-realm). Gno.land has no mainnet deployment yet: Kite needs a dollar token with a GnoSwap pool, and mainnet has none.

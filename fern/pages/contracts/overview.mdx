@@ -1,77 +1,36 @@
 ---
 title: Contracts
-description: The on-chain side of Kite, and deploying your own factory.
+description: The on-chain side of Kite, on every network, and deploying your own.
 ---
 
-Every Kite payment runs through its own contract. A **KiteFactory** on each network deploys them; Kite's server only ever asks the factory to act, through the operator wallet. The source is at [Kite-01/contracts](https://github.com/Kite-01/contracts); this page describes those EVM contracts. NEAR and Stellar have their own, in [Kite-01/near-contracts](https://github.com/Kite-01/near-contracts) and [Kite-01/stellar-contracts](https://github.com/Kite-01/stellar-contracts), with the same design; see [Stellar](/networks/stellar#deploying-a-factory) for deploying one there. On Gno.land, one realm takes every payment, at its own sub-realm address: see [Gno.land](/networks/gno#deploying-the-realm).
+Every Kite payment has its own address on-chain, computed from the payment's terms before anyone pays. The customer pays that address from any wallet or exchange, and your server's operator wallet then settles it to the merchant or refunds the customer. Each network has its own contracts, with the same design:
 
-## How a transfer's contract works
+| Network                       | Contracts                                                           | The pay-in address                      | Source                                                                    |
+| ----------------------------- | ------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------- |
+| [EVM](/contracts/evm)         | A `KiteFactory` behind a proxy, and one `Kite` contract per payment | A CREATE2 contract address              | [Kite-01/contracts](https://github.com/Kite-01/contracts)                 |
+| [NEAR](/contracts/near)       | A `factory`, and the `kite` global contract                         | A `0s…` deterministic account (NEP-616) | [Kite-01/near-contracts](https://github.com/Kite-01/near-contracts)       |
+| [Stellar](/contracts/stellar) | A `factory`, and one `kite` Soroban contract per payment            | A `C…` contract address                 | [Kite-01/stellar-contracts](https://github.com/Kite-01/stellar-contracts) |
+| [Gno.land](/contracts/gno)    | One `kite` realm for every payment                                  | A sub-realm address of the realm        | [Kite-01/gno-contracts](https://github.com/Kite-01/gno-contracts)         |
 
-A transfer's terms determine its contract's address: who's paid, in which token, the minimum to receive, fees, the refund address, the expiry and the swap route. Kite computes that address before anything exists, and that's where the customer pays.
+## What every network shares
 
-| Factory call                   | Who can call it               | What happens                                                                                                             |
-| ------------------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `predictAddress(transfer)`     | anyone                        | Returns the address to pay. Nothing is deployed.                                                                         |
-| `settle(transfer)`             | operator                      | Deploys the contract if needed and settles it in one transaction: swap, pay fees, send the rest, return any overpayment. |
-| `refund(transfer)`             | operator; anyone after expiry | Returns what the contract holds to the refund address.                                                                   |
-| `recover(transfer, token, to)` | operator                      | Sends out a token that isn't the payment's, or any token once the transfer has closed.                                   |
-| `deploy(transfer)`             | operator                      | Deploys the contract without settling.                                                                                   |
-
-Swaps go through a Uniswap V3 pool, or a V2 pair on chains without Uniswap V3. A transfer's contract can only be driven by the factory, can't be re-initialised, and settles or refunds exactly once. A refund the refund address can't accept, such as a contract that rejects ETH, doesn't block anything: the amount stays for the operator to recover, and the `Refunded` event reports what was actually sent.
-
-### CCTP payouts
-
-A transfer can carry a CCTP leg: Circle's TokenMessenger, the destination domain, the mint recipient and caller, hook data, the max fee and the finality threshold. At settlement the contract burns the net amount through `depositForBurn` (or `depositForBurnWithHook`) and emits `CCTPBurned`. If the burn reverts, it emits `CCTPFailed` and pays `settlementRecipient` instead, so a payment never gets stuck. The leg is part of the transfer's terms, so it's part of the address too. On Stellar the same leg burns through the TokenMessengerMinter (events `cctp_burned` and `cctp_failed`), and dust below CCTP's precision goes to `settlementRecipient`. A leg needs an ERC-20 settlement token. See [Payouts](/payments/payouts).
-
-The admin grants the operator role; the operator is your server's operator wallet.
-
-## Upgrades
-
-The factory sits behind a transparent proxy, so its address never changes. Each transfer records the `Kite` implementation it was created with, and keeps running that code: an upgrade only applies to transfers created after it. The [contracts repository](https://github.com/Kite-01/contracts#upgrades) explains how to upgrade.
+- **The address commits to the terms.** Who's paid, in which token, the minimum to receive, the fees, the refund address, the expiry and the swap route are all part of it. Change any of them and it's a different address, one that holds nothing, so the operator can't redirect a payment.
+- **Nothing is deployed until there's money.** A payment that never arrives costs nothing on EVM, Stellar and Gno.land, and one token registration on NEAR.
+- **Settling** checks the balance, returns any overpayment, swaps if the customer paid in another token, pays each fee and sends the rest to the merchant.
+- **Refunds** return what the address holds to the refund address. Before the expiry only the operator can refund; after it anyone can, so a customer never waits on a server.
+- **Recovering** sends out tokens left behind, such as a late payment or a refund the refund address couldn't accept.
+- **Two roles.** The admin grants and revokes operators and upgrades the contracts; the operator is your server's operator wallet, and only it can settle and recover. Keep the admin on a separate wallet, ideally a multisig.
+- **Upgrades never touch a payment in flight.** On EVM, NEAR and Stellar each transfer records the code it was created with and keeps running it; an upgrade only applies to transfers created after it.
 
 ## One factory per server
 
-A factory only lets its operators settle, refund and recover, so a factory deployed for someone else's server won't work with yours. Deploy your own on every network you enable, with your server's operator wallet as its operator, and set its address in each chain's configuration. Kite refuses to configure a chain with a factory where its operator wallet isn't an operator.
+A factory only lets its own operators settle, refund and recover, so a factory deployed for someone else's server won't work with yours. Deploy your own on every network you enable, with your server's operator as its operator, and set its address in each chain's [configuration](/server/chains-and-tokens#configuration). Kite refuses a factory, or a Gno.land realm, where its operator isn't one. The settings button in the dashboard shows the operator for each kind of network, also returned by `GET /api/overview/info`.
 
 ## Deploying a factory
 
-You need Node.js 22.13+, the contracts repository, an RPC URL for the network and a funded deployer key.
-
-```sh
-git clone https://github.com/Kite-01/contracts
-cd contracts
-npm install
-```
-
-Set the admin and operator in `ignition/parameters/KiteFactory.json`. The operator is the address your server shows under the settings button in the dashboard, also returned by `GET /api/overview/info`:
-
-```json
-{
-  "KiteFactoryModule": {
-    "admin": "0xYourAdminAddress",
-    "operator": "0xYourServersOperatorAddress"
-  }
-}
-```
-
-Then deploy, with `FORK_URL` set to the network's RPC URL, `PRIVATE_KEY` to the deployer's key and, to verify the contract, `ETHERSCAN_API_KEY`. Name the deployment, so that Ignition doesn't confuse it with the repository's own records for that network:
-
-```sh
-npm run deploy-factory:mainnet -- --deployment-id my-kite-base
-```
-
-Despite the script's name, it deploys to whichever network `FORK_URL` points at. Its records go to `ignition/deployments/my-kite-base/`. In the chain's [configuration](/server/chains-and-tokens#configuration), use the `KiteFactoryModule#KiteFactoryProxy` address from that folder's `deployed_addresses.json`.
-
-<Warning>
-
-The admin can grant and revoke the operator role, and upgrade the factory. Keep it on a separate wallet from the operator, ideally a multisig.
-
-</Warning>
-
-## Using the contracts from code
-
-The ABIs, Solidity sources and TypeChain bindings are published as `@kite-01/contracts`:
-
-```ts
-import { KiteFactory__factory } from "@kite-01/contracts/typechain/factories/contracts/KiteFactory__factory.js";
-```
+| Network  | What you deploy                                    | Guide                                                         |
+| -------- | -------------------------------------------------- | ------------------------------------------------------------- |
+| EVM      | `KiteFactory` and its proxy, with Hardhat Ignition | [Deploying on EVM](/contracts/evm#deploying-a-factory)        |
+| NEAR     | The `kite` global contract, then the `factory`     | [Deploying on NEAR](/contracts/near#deploying-a-factory)      |
+| Stellar  | The `kite` Wasm, then the `factory`                | [Deploying on Stellar](/networks/stellar#deploying-a-factory) |
+| Gno.land | The `kite` package and realm                       | [Deploying on Gno.land](/networks/gno#deploying-the-realm)    |

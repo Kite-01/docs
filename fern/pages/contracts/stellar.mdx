@@ -1,0 +1,42 @@
+---
+title: Stellar contracts
+description: The factory and the per-payment kite contract on Stellar.
+---
+
+On Stellar a Soroban `factory` deploys one `kite` contract per payment, at a `C…` address that comes from the factory's address and the `sha256` of the transfer. The source is at [Kite-01/stellar-contracts](https://github.com/Kite-01/stellar-contracts).
+
+## A payment's life
+
+1. **Predict**: `predict_address(transfer)` gives the `C…` address to pay. Nothing is deployed.
+2. **Pay**: the customer sends USDC or XLM with the token's own `transfer`, through its Stellar Asset Contract. A token contract credits an address before any contract is there.
+3. **Deploy and settle**: `settle(operator, transfer)` deploys `kite` and settles in one transaction: it returns any overpayment, swaps through Soroswap if the customer paid in another token, pays each fee and sends the rest to the merchant.
+
+Soroban calls are synchronous and atomic, so unlike NEAR a settlement happens in full or not at all. `refund` and `recover` deploy the contract if needed, then work as on every network: see [Contracts](/contracts/overview#what-every-network-shares).
+
+## The factory
+
+| Method                                                  | Who                           | What it does                                                         |
+| ------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------- |
+| `predict_address(transfer)`                             | view                          | Validates the transfer and returns its address.                      |
+| `settle(operator, transfer)`                            | operator                      | Deploys if needed, then settles. Fails until the amount has arrived. |
+| `refund(transfer, operator?)`                           | operator; anyone after expiry | Deploys if needed, then refunds.                                     |
+| `recover(operator, transfer, token, destination?)`      | operator                      | Sends all of `token` to `destination` or the refund address.         |
+| `set_implementation(hash)`                              | admin                         | Accepts an uploaded `kite` for new transfers.                        |
+| `grant_operator(operator)`, `revoke_operator(operator)` | admin                         | Manages operators.                                                   |
+| `upgrade(wasm_hash)`                                    | admin                         | Replaces the factory's code, keeping its address and storage.        |
+
+Every recipient can be a `G…`, `C…` or `M…` address. A Soroban transaction can't carry a memo, so an `M…` address is how a refund reaches an exchange's shared account. A refund the refund address can't accept, for want of a trustline, stays in the contract for the operator to recover. The [repository](https://github.com/Kite-01/stellar-contracts#contract-interface) lists the `Transfer` type, every event and every error.
+
+## CCTP payouts
+
+With a CCTP leg, `settle` burns the net amount after fees through Circle's TokenMessengerMinter and publishes `cctp_burned`. CCTP moves 6 decimals, so the remainder below that (`dust`) goes to the settlement recipient. If the burn fails, the whole net amount goes to the settlement recipient and `cctp_failed` is published, so a payment never gets stuck. See [Payouts](/payments/payouts).
+
+## Storage and upgrades
+
+Contract code and data expire unless their TTL is extended. Both contracts extend their state to 30 days whenever they're touched. A finished deposit that's archived loses nothing: its balances are entries of the token, and it can be restored before a recovery.
+
+To upgrade `kite`, upload the new Wasm and have the admin call `set_implementation` with its hash. Each transfer names the version it runs and the factory accepts every version it has used, so a payment in flight keeps its code.
+
+## Deploying a factory
+
+Uploading the two contracts costs about 100 XLM, mostly the rent on their code; fund the deployer with about 120 XLM. The steps are on [Stellar](/networks/stellar#deploying-a-factory).
