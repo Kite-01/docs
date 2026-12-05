@@ -161,6 +161,10 @@ navigation:
             icon: fa-regular fa-robot
             slug: x402
             path: pages/payments/x402.mdx
+          - page: Kite as a facilitator
+            icon: fa-regular fa-handshake
+            slug: facilitator
+            path: pages/payments/facilitator.mdx
       - section: Authentication
         contents:
           - page: Overview

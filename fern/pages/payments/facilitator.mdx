@@ -1,0 +1,103 @@
+---
+title: Kite as a facilitator
+description: How Kite checks and settles x402 payments for your own API, explained step by step.
+---
+
+[x402](https://www.x402.org) lets an API charge per request: the API answers `402 Payment Required`, the caller signs a payment and asks again. Someone has to check that signature and put the payment on-chain. In x402 that someone is the **facilitator**, and Kite can be yours.
+
+## The three parties
+
+| Who             | In x402 terms   | What they do                                                                                |
+| --------------- | --------------- | ------------------------------------------------------------------------------------------- |
+| An agent or app | Client          | Calls your API, reads the `402`, signs a payment, and calls again with it.                  |
+| Your API        | Resource server | Says what a request costs, and serves it once it's paid.                                    |
+| Kite            | Facilitator     | Checks the signed payment, submits it on-chain, pays the gas, and records it as a transfer. |
+
+Your API never touches a private key or a blockchain node, and the client needs no gas.
+
+## One paid request
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant A as Your API
+    participant K as Kite
+    participant B as Blockchain
+    C->>A: GET /article
+    A->>K: Open an offer for this price
+    K-->>A: Where to pay, on each chain
+    A-->>C: 402 Payment Required
+    Note over C: Picks a chain and signs a payment.<br/>No gas, no transaction sent.
+    C->>A: GET /article + PAYMENT-SIGNATURE
+    A->>K: Verify
+    K-->>A: Valid
+    A->>K: Settle
+    K->>B: Submits the payment, pays the gas
+    K-->>A: Settled, with the transaction
+    A-->>C: 200 OK, the article + PAYMENT-RESPONSE
+```
+
+1. **The client asks.** It calls your API like any other.
+2. **Your API asks Kite for an offer.** Kite converts your price, say £0.35, into each chain's settlement token, and gives back an address to pay on each chain your app accepts.
+3. **Your API answers `402`.** The offers go in the `PAYMENT-REQUIRED` header: how much, in which token, to which address, on which chain.
+4. **The client signs.** It picks a chain and signs an authorisation for that amount. Nothing is sent on-chain yet, so it needs no gas.
+5. **The client asks again**, with the signature in `PAYMENT-SIGNATURE`.
+6. **Kite verifies.** The signature, the amount, the token, the address and the expiry must all match the offer.
+7. **Kite settles.** It submits the payment on-chain and pays the gas, then tells your API it's done.
+8. **Your API serves the request**, with Kite's receipt in `PAYMENT-RESPONSE`.
+
+## Where the money goes
+
+Each offer's address is a Kite transfer's pay-in address, the same kind a checkout payment uses. Once the payment lands, the transfer settles like any other: your fees are taken and the rest goes to your app's address on that chain, or to your [payout](/payments/payouts) chain. Kite never holds the money: the [contracts](/contracts/overview) only let it settle to the terms the address was made from.
+
+From then on it's an ordinary transfer. It shows in the dashboard and fires the same [webhooks](/integrate/webhooks).
+
+## What the client signs, per chain
+
+| Chain    | The client signs                                          | Who pays the gas |
+| -------- | --------------------------------------------------------- | ---------------- |
+| EVM      | An EIP-3009 `transferWithAuthorization`, such as for USDC | Kite             |
+| NEAR     | A delegated `ft_transfer` (NEP-366)                       | Kite             |
+| Stellar  | A Soroban authorisation for one token `transfer`          | Kite             |
+| Gno.land | A bank send of GNOT                                       | The client       |
+
+On EVM, only settlement tokens that support EIP-3009 can take x402. On NEAR, any NEP-141 token can, but native NEAR can't.
+
+## Using it
+
+The quickest way is the middleware, [`@kite-01/x402`](/integrate/x402). It does every step above for Hono, Express, Fastify, Elysia and Next.js:
+
+```ts
+import { x402 } from "@kite-01/x402/hono";
+
+app.get(
+  "/article",
+  x402({
+    baseUrl: "https://pay.example.com",
+    auth,
+    price: 0.35,
+    currency: "GBP",
+  }),
+  (c) => c.text("The article"),
+);
+```
+
+Add [`@kite-01/paywall`](/integrate/paywall), and people opening the same URL in a browser get a page to pay from with their wallet.
+
+To build it yourself instead, call the endpoints listed in [x402](/payments/x402#as-a-facilitator-for-your-services): `POST /api/quotes` with `"channel": "x402"`, then `/api/x402/pay`, `/verify` and `/settle`.
+
+## Before you start
+
+- **Switch x402 on.** Kite pays the gas for x402, so it's off until four switches are on: for the chain, the app, the app's allowed chains, and the app's own setting for that chain. See [Turning x402 on](/payments/x402#turning-x402-on). On the [hosted Kite](/hosted#x402) it's open on testnet, and on request on mainnet.
+- **Create an API key** with the `x402`, `quotes:write` and `Transfer:Read` scopes.
+- **Set fees for x402.** x402 payments are often a few pence, so give them their own fee rather than reusing a checkout minimum. See [Fees](/payments/fees#channel).
+
+## Questions
+
+**Does the client need an account with Kite?** No. It only needs a wallet with the token and a client that speaks x402, such as `@x402/fetch`.
+
+**What if Kite is down?** Your API can't take x402 payments until it's back, as with any facilitator. Requests that were already settled are unaffected.
+
+**Can the same payment be used twice?** No. Each payment unlocks one request: the middleware records settled transfers and refuses a payment it has seen.
+
+**Can a client pay a different price?** No. Each offer carries the route's price and currency, and a payment made for another route's offer is refused unless the price and currency are the same.
