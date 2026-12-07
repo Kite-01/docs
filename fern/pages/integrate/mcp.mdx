@@ -69,6 +69,8 @@ Each tool takes what its SDK method takes, `{ path, query, body }`, and returns 
 
 Read-only tools are marked as read-only and deletes as destructive, so a client that asks before running a tool can tell them apart. When Kite refuses a call, the tool reports an error with Kite's `status`, `code` and `message`, such as `403 Forbidden` for a key without the scope.
 
+The additional `discover_x402_resources` tool lists recently paid routes from Kite's [x402 catalog](/integrate/x402#discovery). Its optional filters are `type`, `limit`, `offset` and `appId`. Before paying a discovered route, request it directly for a fresh `402`; the catalog's offers and payment addresses can change.
+
 ## Resources
 
 Resources are data you attach to a conversation yourself, from your client's menu, without the assistant calling a tool. Each is the API's JSON.

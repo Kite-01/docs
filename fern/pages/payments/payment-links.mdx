@@ -7,6 +7,23 @@ A payment link is something to pay for: a title and an amount in a currency. Cus
 
 ![The Payment links page](/assets/screenshots/payment-links.png)
 
+## Checkout and x402 links
+
+The URL selects how Kite serves the link:
+
+| URL                                       | Browser                        | Agent                                 |
+| ----------------------------------------- | ------------------------------ | ------------------------------------- |
+| `/pay/:id` or `/pay/:id?channel=checkout` | Checkout page                  | Checkout page; it never answers `402` |
+| `/pay/:id?channel=x402`                   | `402` with the browser paywall | JSON `402` with x402 offers           |
+
+Use the x402 URL when an agent should pay the link:
+
+```ts
+const url = `https://pay.example.com/pay/${link.id}?channel=x402`;
+```
+
+This is a breaking change for agents that used a plain `/pay/:id` URL with x402: they must add `?channel=x402`. The plain URL now always opens checkout, regardless of the request's `Accept` header.
+
 ## Fields
 
 | Field       | Description                                                                                                                                        |

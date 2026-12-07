@@ -58,6 +58,12 @@ Each chain has an **x402** switch, off to start with. It can be turned on only o
 
 An app can collect payments from every chain in USDC on one chain. See [Payouts](/payments/payouts).
 
+## NEAR Intents
+
+Set `nearIntentsChainId` to one of the app's chains with checkout enabled to let customers pay from networks supported by NEAR Intents. The selected chain receives the swap's settlement token through a normal Kite transfer. If it is also the app's payout chain, the transfer has no additional payout leg; otherwise, the usual payout runs.
+
+This setting requires a configured NEAR Intents API key and is available on mainnet only. Clear `nearIntentsChainId` to turn the option off.
+
 ## Inside an app
 
 Open an app to work inside it. A banner across the top shows which app you're changing, and the sidebar switches to the app's pages.

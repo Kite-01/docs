@@ -5,16 +5,21 @@ description: Deposit notifiers and gas sponsors, and how to set their keys.
 
 Kite can use outside providers for two jobs: watching for deposits and paying the operator's gas. Each is optional. Set their keys under **Providers** in the dashboard; they're stored encrypted with your `KITE_ENCRYPTION_KEY`.
 
-| Provider  | Job              | Keys                      |
-| --------- | ---------------- | ------------------------- |
-| QuickNode | Deposit notifier | API key                   |
-| Alchemy   | Deposit notifier | Auth token                |
-| Alchemy   | Gas sponsor      | API key and gas policy ID |
-| thirdweb  | Gas sponsor      | Secret key                |
+| Provider     | Job                  | Keys                      |
+| ------------ | -------------------- | ------------------------- |
+| QuickNode    | Deposit notifier     | API key                   |
+| Alchemy      | Deposit notifier     | Auth token                |
+| Alchemy      | Gas sponsor          | API key and gas policy ID |
+| thirdweb     | Gas sponsor          | Secret key                |
+| NEAR Intents | Cross-chain checkout | API key                   |
 
 ![QuickNode's provider entry expanded, with its API key field](/assets/screenshots/providers-quicknode.png)
 
 Which providers support which chain is listed under `descriptors` in the server's [chain registry](https://github.com/Kite-01/server/blob/main/src/shared/chains/registry.ts).
+
+## NEAR Intents
+
+Set the NEAR Intents API key under **Providers**. Request a key from [NEAR Intents](https://partners.near-intents.org). Without a key, 1Click adds a 0.25% fee to each quote, so Kite only offers NEAR Intents checkout when the key is configured. The option is available on mainnet only.
 
 ## Deposit notifiers
 
