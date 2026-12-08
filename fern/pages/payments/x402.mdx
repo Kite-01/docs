@@ -24,10 +24,12 @@ On the [hosted Kite](/hosted#x402), x402 is open to every app on testnet, and on
 
 ## On payment links
 
-A payment link at `/pay/<id>` answers two kinds of visitor differently:
+A payment link answers two kinds of visitor differently at `/pay/<id>?channel=x402`:
 
-- **A browser** gets the checkout page.
+- **A browser** gets the paywall page, in a `402` response.
 - **An HTTP client**, such as an agent or `curl`, gets the x402 response: `402 Payment Required`, with the requirements in the body and in the `PAYMENT-REQUIRED` header. Clients can use `GET` or `POST`.
+
+The plain `/pay/<id>` always opens checkout, whatever the request's `Accept` header, and its response carries the x402 URL in `X-Kite-X402-URL`.
 
 ```http
 HTTP/1.1 402 Payment Required
@@ -35,7 +37,7 @@ PAYMENT-REQUIRED: eyJ4NDAyVmVyc2lvbiI6Mi…
 
 {
   "x402Version": 2,
-  "resource": { "url": "https://pay.example.com/pay/7f3a", "description": "Pro plan" },
+  "resource": { "url": "https://pay.example.com/pay/7f3a?channel=x402", "description": "Pro plan" },
   "accepts": [
     {
       "scheme": "exact",
