@@ -111,6 +111,8 @@ import { x402 } from "@kite-01/x402/express";
 app.get("/post", x402(options), (req, res) => res.send("Paid content"));
 ```
 
+Behind a proxy that ends HTTPS, set `app.set("trust proxy", 1)`, or the route's URL in the 402 starts with `http://`.
+
 </Tab>
 
 <Tab title="Fastify">
@@ -235,7 +237,7 @@ Discovery entries help agents find routes, but their payment addresses and offer
 
 ## Retries
 
-Kite's `402` includes the standard `payment-identifier` extension. Give each logical request a unique identifier and reuse it when retrying the same payment after a lost connection. Kite then lets that payment through again without settling it twice. A different identifier, or no identifier, does not make an already-used payment reusable.
+Kite's `402` includes the standard `payment-identifier` extension. Give each logical request a unique identifier and reuse it when retrying the same payment after a lost connection. For 5 minutes after the payment settles, the middleware lets that same signed payment through again without settling it twice. A different payment, a different identifier, no identifier, or a later retry gets `402`.
 
 By default, the middleware accepts payments without an identifier for compatibility. Set `requirePaymentId: true` when every client should provide one; the middleware then answers `400` if the payment has no identifier.
 
