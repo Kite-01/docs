@@ -60,11 +60,13 @@ ProxyPassReverse / http://127.0.0.1:3000/
 
 </Tabs>
 
-To check, request a payment link as JSON: it should answer `402`, not `502`.
+To check, request a payment link as an agent: it should answer `402`, not `502`.
 
 ```sh
-curl -s -o /dev/null -w "%{http_code}\n" -H "Accept: application/json" https://your-server.example/pay/<payment-link-id>
+curl -s -o /dev/null -w "%{http_code}\n" "https://your-server.example/pay/<payment-link-id>?channel=x402"
 ```
+
+An x402 settlement can outlast a proxy's read timeout. Kite answers the settle request within about 15 seconds, either settled or `402` with `settlement_pending`, and finishes the settlement in the background. Keep the proxy's read timeout above 15 seconds.
 
 If you redirect another domain to Kite, redirect straight to its `https://` URL, so a client never repeats a request carrying a signed payment over plain HTTP.
 

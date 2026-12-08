@@ -22,7 +22,7 @@ Use the x402 URL when an agent should pay the link:
 const url = `https://pay.example.com/pay/${link.id}?channel=x402`;
 ```
 
-This is a breaking change for agents that used a plain `/pay/:id` URL with x402: they must add `?channel=x402`. The plain URL now always opens checkout, regardless of the request's `Accept` header.
+This is a breaking change for agents that used a plain `/pay/:id` URL with x402: they must add `?channel=x402`. The plain URL now always opens checkout, regardless of the request's `Accept` header, and its response carries the x402 URL in `X-Kite-X402-URL`.
 
 ## Fields
 
