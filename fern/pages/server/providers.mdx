@@ -1,16 +1,17 @@
 ---
 title: Providers
-description: Deposit notifiers and gas sponsors, and how to set their keys.
+description: Deposit notifiers, gas sponsors and NEAR Intents, and how to set their keys.
 ---
 
-Kite can use outside providers for two jobs: watching for deposits and paying the operator's gas. Each is optional. Set their keys under **Providers** in the dashboard; they're stored encrypted with your `KITE_ENCRYPTION_KEY`.
+Kite can use outside providers for three jobs: watching for deposits, paying the operator's gas, and taking payments from other chains. Each is optional. Set their keys under **Providers** in the dashboard; they're stored encrypted with your `KITE_ENCRYPTION_KEY`.
 
-| Provider  | Job              | Keys                      |
-| --------- | ---------------- | ------------------------- |
-| QuickNode | Deposit notifier | API key                   |
-| Alchemy   | Deposit notifier | Auth token                |
-| Alchemy   | Gas sponsor      | API key and gas policy ID |
-| thirdweb  | Gas sponsor      | Secret key                |
+| Provider     | Job                | Keys                      |
+| ------------ | ------------------ | ------------------------- |
+| QuickNode    | Deposit notifier   | API key                   |
+| Alchemy      | Deposit notifier   | Auth token                |
+| Alchemy      | Gas sponsor        | API key and gas policy ID |
+| thirdweb     | Gas sponsor        | Secret key                |
+| NEAR Intents | Pay from any chain | API key                   |
 
 ![QuickNode's provider entry expanded, with its API key field](/assets/screenshots/providers-quicknode.png)
 
@@ -41,3 +42,7 @@ A gas sponsor pays the gas for the operator's transactions: settlements, refunds
 ![The overview warning that the operator is low on gas on one chain](/assets/screenshots/low-gas-overview.png)
 
 ![The chains list, with the low gas icon next to Polygon and its balance in the tooltip](/assets/screenshots/low-gas-chains.png)
+
+## NEAR Intents
+
+With its API key set, apps can let customers pay from chains Kite doesn't run on, on mainnet. See [NEAR Intents](/payments/near-intents).

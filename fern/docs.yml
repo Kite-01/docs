@@ -151,6 +151,10 @@ navigation:
           - page: Payouts
             icon: fa-regular fa-share-from-square
             path: pages/payments/payouts.mdx
+          - page: NEAR Intents
+            icon: fa-regular fa-route
+            slug: near-intents
+            path: pages/payments/near-intents.mdx
           - page: Fees
             icon: fa-regular fa-percent
             path: pages/payments/fees.mdx

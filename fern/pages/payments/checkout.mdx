@@ -57,6 +57,12 @@ The page follows the transfer, and shows the result once it settles.
 
 **Connect wallet** pays from a browser wallet in one step. The checkout opens the transfer with the connected wallet as the refund address, then asks the wallet to send the quoted amount to the payment's address. It's an ordinary token transfer, so the customer pays the network's gas, as they would when sending from any wallet. On [Stellar](/networks/stellar#paying-and-refunds), the payment address is a contract, which most exchanges can't send to. On [Gno.land](/networks/gno#paying-and-refunds), the wallet is Adena.
 
+## Paying from another chain
+
+When the app has [NEAR Intents](/payments/near-intents) on, **Pay with NEAR Intents** takes tokens on chains Kite doesn't run on, such as Bitcoin and Solana, and delivers USDC to the app.
+
+![The payment methods, with Pay with NEAR Intents](/assets/screenshots/near-intents-method.png)
+
 Gasless payments with [x402](/payments/x402) are for HTTP clients, such as agents, that request the payment link directly rather than opening the page.
 
 ## On your own page
