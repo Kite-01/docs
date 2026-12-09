@@ -33,7 +33,25 @@ A transfer is one payment of a quote. It has its own pay-in address, which is th
 
 ## The timeline
 
-Open a transfer to see its details and every step it went through, with links to the transactions.
+Open a transfer to see its details and every step it went through. Each entry's transactions and addresses show under it, with a link to the chain's explorer and a copy button.
+
+In the API, each entry in `timeline` has `refs`: what the entry points to, so you can link it yourself.
+
+```json
+{
+  "description": "Transfer settled",
+  "refs": [{ "kind": "tx", "caip2Id": "eip155:42161", "value": "0x1c53…a75f7" }]
+}
+```
+
+| Field     | Meaning                                                                                                   |
+| --------- | --------------------------------------------------------------------------------------------------------- |
+| `kind`    | `tx` (a transaction), `address`, or `intents` (a [NEAR Intents](/payments/near-intents) deposit address). |
+| `value`   | The hash or address.                                                                                      |
+| `caip2Id` | The chain it's on, when Kite runs that chain.                                                             |
+| `label`   | What it is, when an entry has more than one, such as `Recipient` or `Deposit address`.                    |
+
+Entries with nothing to link, and entries from before refs existed, have `refs: []`.
 
 ![A settled transfer: amounts, customer, addresses, the settlement transaction and its timeline](/assets/screenshots/transfer-detail.png)
 

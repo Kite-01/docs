@@ -2309,7 +2309,14 @@
         "additionalProperties": false,
         "$id": "#/components/schemas/TransferTimelineEntry",
         "type": "object",
-        "required": ["id", "transferId", "eventId", "description", "createdAt"],
+        "required": [
+          "id",
+          "transferId",
+          "eventId",
+          "description",
+          "refs",
+          "createdAt"
+        ],
         "properties": {
           "id": {
             "format": "uuid",
@@ -2325,6 +2332,29 @@
           },
           "description": {
             "type": "string"
+          },
+          "refs": {
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": ["kind", "value"],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": ["tx", "address", "intents"]
+                },
+                "value": {
+                  "type": "string"
+                },
+                "caip2Id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "createdAt": {
             "format": "date-time",
