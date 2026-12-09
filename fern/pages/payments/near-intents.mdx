@@ -1,0 +1,72 @@
+---
+title: NEAR Intents
+description: Take payments from Bitcoin, Solana and 35 more chains Kite doesn't run on.
+---
+
+With NEAR Intents on, the checkout offers **Pay with NEAR Intents**. The customer pays in any token [NEAR Intents](https://near-intents.org) supports, on its own chain, and NEAR Intents' 1Click API swaps it to USDC and sends it to an ordinary Kite transfer on a chain your app accepts. From there it settles like any other payment: same fees, webhooks and [payout](/payments/payouts).
+
+NEAR Intents is mainnet only. It's for payment links' checkout, not [x402](/payments/x402).
+
+## Setting it up
+
+<Steps>
+
+<Step title="Add the API key">
+
+Get a 1Click API key from [NEAR Intents](https://docs.near-intents.org/integration/distribution-channels/1click-api/about-1click-api), and set it under **Providers** → **NEAR Intents** in the dashboard. See [Providers](/server/providers).
+
+</Step>
+
+<Step title="Pick the app's chain">
+
+In the app's settings, turn on **NEAR Intents** and pick one of the app's chains. NEAR Intents delivers USDC there, so the chain's settlement token must be a USDC that NEAR Intents carries. Pick the app's payout chain, listed first, and payments skip the CCTP leg.
+
+![Turning on NEAR Intents for an app and picking its chain](/assets/screenshots/near-intents-app.png)
+
+Through the API, `PATCH /api/apps` (`App:Write`) with `{ "nearIntentsChainId": "…" }`, or `null` to turn it off. Kite refuses a chain that isn't the app's, a testnet server, a server without the key, and a chain NEAR Intents doesn't deliver USDC on. Removing the chain from the app turns NEAR Intents off.
+
+</Step>
+
+</Steps>
+
+## What the customer sees
+
+<Steps>
+
+<Step title="Pick a token">
+
+The customer chooses **Pay with NEAR Intents**, then a token. They can search, or narrow the list to one network.
+
+![Choosing the token, with the network filter open](/assets/screenshots/near-intents-tokens.png)
+
+</Step>
+
+<Step title="Give a refund address">
+
+The review shows the token and its network. The customer gives a refund address on that network, where NEAR Intents returns the funds if the swap can't be completed.
+
+![The review step, with the refund address on Bitcoin](/assets/screenshots/near-intents-review.png)
+
+</Step>
+
+<Step title="Send the amount">
+
+The customer sends the amount shown to the deposit address before the countdown ends, about 45 minutes. The page then follows the swap and the transfer, which can take a few minutes.
+
+![The deposit address, amount and countdown](/assets/screenshots/near-intents-deposit.png)
+
+</Step>
+
+</Steps>
+
+## How it works
+
+1. **Open.** `POST /api/checkout/{id}/intents` opens a transfer on the app's chain, then asks 1Click for an exact-output quote of the link's amount in USDC, sent to the transfer's pay-in address.
+2. **Swap.** The customer pays 1Click's deposit address; 1Click swaps and delivers the USDC.
+3. **Settle.** Kite checks the swap every 30 seconds. On success it settles the transfer. If 1Click refunds the customer or fails, and nothing reached the transfer, Kite cancels it.
+
+These transfers' quotes last an hour, and 1Click's deadline is 15 minutes before the quote expires. If USDC still arrives after the transfer has expired, it goes to the app's own address on that chain, since the customer's address is on another chain. Customers can't cancel these transfers, as 1Click may still deliver.
+
+## Logos
+
+Chain names and icons come from the server's table of NEAR Intents chains, `src/sdks/NearIntentsChains.ts`, or Kite's own icon for chains it runs, including one set with **Edit icon**. Token logos come from CoinGecko, kept in `src/sdks/coingecko.json`; refresh it with `bun run coingecko`. A token without one shows its first letter.
