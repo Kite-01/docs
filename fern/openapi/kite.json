@@ -44,6 +44,7 @@
           "payoutChainId",
           "payoutAddress",
           "nearIntentsChainId",
+          "nearIntentsAppPaysFee",
           "deletedAt",
           "createdAt",
           "updatedAt"
@@ -88,6 +89,9 @@
           "nearIntentsChainId": {
             "format": "uuid",
             "type": ["string", "null"]
+          },
+          "nearIntentsAppPaysFee": {
+            "type": "boolean"
           },
           "deletedAt": {
             "format": "date-time",
@@ -5887,6 +5891,7 @@
         "required": [
           "id",
           "status",
+          "chainId",
           "payinAddress",
           "x402BlockchainHash",
           "settlementBlockchainHash",
@@ -5913,6 +5918,10 @@
               "Failed",
               "Settled"
             ]
+          },
+          "chainId": {
+            "format": "uuid",
+            "type": "string"
           },
           "payinAddress": {
             "minLength": 2,
@@ -6259,6 +6268,9 @@
                   "nearIntentsChainId": {
                     "format": "uuid",
                     "type": ["string", "null"]
+                  },
+                  "nearIntentsAppPaysFee": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -6309,6 +6321,46 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AppChainList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/apps/intents/chains": {
+      "get": {
+        "operationId": "apps.intentsChains",
+        "tags": ["Apps"],
+        "summary": "Whether NEAR Intents can deliver to each of the app's chains",
+        "responses": {
+          "200": {
+            "description": "Response for status 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": ["chainId", "reason"],
+                        "properties": {
+                          "chainId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": ["string", "null"]
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }

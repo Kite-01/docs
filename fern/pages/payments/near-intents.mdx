@@ -19,15 +19,28 @@ Get a 1Click API key from [NEAR Intents](https://docs.near-intents.org/integrati
 
 <Step title="Pick the app's chain">
 
-In the app's settings, turn on **NEAR Intents** and pick one of the app's chains. NEAR Intents delivers USDC there, so the chain's settlement token must be a USDC that NEAR Intents carries. Pick the app's payout chain, listed first, and payments skip the CCTP leg.
+In the app's settings, turn on **NEAR Intents** and pick one of the app's chains. NEAR Intents delivers USDC there, so the chain's settlement token must be a USDC that NEAR Intents carries. Pick the app's payout chain, listed first, and payments skip the CCTP leg. Chains NEAR Intents can't deliver to are greyed out.
 
 ![Turning on NEAR Intents for an app and picking its chain](/assets/screenshots/near-intents-app.png)
 
-Through the API, `PATCH /api/apps` (`App:Write`) with `{ "nearIntentsChainId": "…" }`, or `null` to turn it off. Kite refuses a chain that isn't the app's, a testnet server, a server without the key, and a chain NEAR Intents doesn't deliver USDC on. Removing the chain from the app turns NEAR Intents off.
+Through the API, `PATCH /api/apps` (`App:Write`) with `{ "nearIntentsChainId": "…" }`, or `null` to turn it off. Kite refuses a chain that isn't the app's, a testnet server, a server without the key, and a chain NEAR Intents doesn't deliver USDC on. Removing the chain from the app turns NEAR Intents off. `GET /api/apps/intents/chains` lists the app's chains, each with the reason NEAR Intents can't use it, or `null`.
 
 </Step>
 
 </Steps>
+
+## Who pays the NEAR Intents fee
+
+NEAR Intents takes a fee for each swap. Under **Fee paid by**, next to the chain, pick who pays it. Through the API, it's `nearIntentsAppPaysFee` on `PATCH /api/apps`.
+
+For a $25 link, with Kite's fee at 1% and NEAR Intents' fee at about $0.50:
+
+| Fee paid by | The customer sends | The transfer gets | Kite's fee is on | The app gets |
+| --- | --- | --- | --- | --- |
+| **Customer** (default) | about $25.50 | $25.00 | $25.00 | $24.75 |
+| **App** | about $25.00 | about $24.50 | about $24.50 | about $24.25 |
+
+When the app pays, Kite asks NEAR Intents the least it delivers for the link's worth of the customer's token, at the price NEAR Intents lists for it, and opens the transfer for that. If more arrives, the extra goes to the app's address. A token NEAR Intents has no price for can't be used then.
 
 ## What the customer sees
 
@@ -61,9 +74,9 @@ The customer sends the amount shown to the deposit address before the countdown 
 
 ## How it works
 
-1. **Open.** `POST /api/checkout/{id}/intents` opens a transfer on the app's chain, then asks 1Click for an exact-output quote of the link's amount in USDC, sent to the transfer's pay-in address.
+1. **Open.** `POST /api/checkout/{id}/intents` opens a transfer on the app's chain, then asks 1Click for an exact-output quote of the transfer's amount in USDC, sent to the transfer's pay-in address. That's the link's amount, or what arrives after NEAR Intents' fee when the app pays it.
 2. **Swap.** The customer pays 1Click's deposit address; 1Click swaps and delivers the USDC.
-3. **Settle.** Kite checks the swap every 30 seconds. On success it settles the transfer. If 1Click refunds the customer or fails, and nothing reached the transfer, Kite cancels it.
+3. **Settle.** Kite checks the swap every 30 seconds, and adds each step 1Click reports to the transfer's timeline: deposit seen, swapping, delivered. On success it settles the transfer. If 1Click refunds the customer or fails, and nothing reached the transfer, Kite cancels it.
 
 These transfers' quotes last an hour, and 1Click's deadline is 15 minutes before the quote expires. If USDC still arrives after the transfer has expired, it goes to the app's own address on that chain, since the customer's address is on another chain. Customers can't cancel these transfers, as 1Click may still deliver.
 
