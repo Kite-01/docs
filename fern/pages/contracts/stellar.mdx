@@ -11,7 +11,7 @@ On Stellar a Soroban `factory` deploys one `kite` contract per payment, at a `Câ
 2. **Pay**: the customer sends USDC or XLM with the token's own `transfer`, through its Stellar Asset Contract. A token contract credits an address before any contract is there.
 3. **Deploy and settle**: `settle(operator, transfer)` deploys `kite` and settles in one transaction: it returns any overpayment, swaps through Soroswap if the customer paid in another token, pays each fee and sends the rest to the merchant.
 
-Soroban calls are synchronous and atomic, so unlike NEAR a settlement happens in full or not at all. `refund` and `recover` deploy the contract if needed, then work as on every network: see [Contracts](/contracts/overview#what-every-network-shares).
+Soroban calls are synchronous and atomic, so a settlement happens in full or not at all. `refund` and `recover` deploy the contract if needed, then work as on every network: see [Contracts](/contracts/overview#what-every-network-shares).
 
 ## The factory
 

@@ -8,175 +8,126 @@ description: Charge per request with x402, with Kite as the facilitator.
 <CodeBlocks>
 
 ```sh npm
-npm install @kite-01/x402
+npm install @kite-01/x402 @x402/express
 ```
 
 ```sh pnpm
-pnpm add @kite-01/x402
+pnpm add @kite-01/x402 @x402/express
 ```
 
 ```sh bun
-bun add @kite-01/x402
+bun add @kite-01/x402 @x402/express
 ```
 
 </CodeBlocks>
 
-It's built on [`@kite-01/sdk`](/integrate/sdk), so it runs wherever the SDK does, on your server only.
+Install the official x402 middleware for your framework instead of `@x402/express` where needed: `@x402/hono`, `@x402/next`, and so on. It's built on [`@kite-01/sdk`](/integrate/sdk), so it runs wherever the SDK does, on your server only.
 
-## Options
+## Express
 
 ```ts
-const options = {
+import { kiteAccepts, kiteResourceServer } from "@kite-01/x402";
+import { paymentMiddleware } from "@x402/express";
+
+const server = await kiteResourceServer({
   baseUrl: "https://pay.example.com",
-  price: 0.05,
-  currency: "USD",
   auth: {
     apiKeyId: process.env.KITE_API_KEY_ID!,
     privateKey: process.env.KITE_PRIVATE_KEY!,
   },
-};
+});
+
+app.use(
+  paymentMiddleware(
+    {
+      "GET /article": {
+        accepts: kiteAccepts(server, {
+          price: "0.05",
+          currency: "USD",
+        }),
+        description: "Today's article",
+      },
+    },
+    server,
+  ),
+);
+
+app.get("/article", (req, res) => res.send("Paid content"));
 ```
 
-| Option             | What it does                                                                                                                  |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `baseUrl`          | Your Kite server. There's no default.                                                                                         |
-| `price`            | What each request costs, such as `0.05`.                                                                                      |
-| `currency`         | The price's currency: any currency [payment links](/payments/payment-links) can be priced in, such as USD or GBP.             |
-| `auth`             | Passed to the SDK's `Kite`. The [API key](/authentication/api-keys) needs `x402`, `quotes:write` and `Transfer:Read`.         |
-| `free`             | Optional. `(request) => boolean`; return `true` to let a request through without paying.                                      |
-| `settled`          | Optional. Where settled payments are recorded; see [Counting each payment once](#counting-each-payment-once).                 |
-| `networks`         | Optional CAIP-2 network IDs to offer. Every ID must be an x402-enabled chain for the app, or startup fails with that ID.      |
-| `description`      | Optional. What the route sells, such as `"Today's article"`. It's the 402's `resource.description`, and the paywall shows it. |
-| `serviceName`      | Optional. The service name in the 402's `resource`, used by x402 discovery.                                                   |
-| `tags`             | Optional. Tags in the 402's `resource`, used by x402 discovery.                                                               |
-| `iconUrl`          | Optional. The service icon URL in the 402's `resource`, used by x402 discovery.                                               |
-| `extensions`       | Optional x402 extensions sent in the 402. Add `bazaar` here to describe a route for discovery.                                |
-| `requirePaymentId` | Optional, defaults to `false`. Require a `payment-identifier` for every payment.                                              |
-| `paywall`          | Optional. The page browsers get instead of the JSON `402`, such as `paywall()` from [`@kite-01/paywall`](/integrate/paywall). |
-
-Kite converts the price into each chain's settlement token the way it prices payment links. So a chain that settles in GNOT is offered as well as one that settles in USDC.
-
-Create one middleware per route price and currency. Each keeps one open offer per chain and reuses it until Kite stops accepting it. That matters because every new offer opens a transfer, and on NEAR opening one pays a storage deposit. Each offer's quote carries the route's price and currency in its `meta`, and a payment is only accepted for an offer with the same ones. As with any x402 server, routes with the same price and currency accept each other's payments.
-
-## Frameworks
-
-<Tabs>
-
-<Tab title="Hono">
+`@x402/hono`, `@x402/next` and the other official packages take the same `server` and the same route object. For Hono, for example:
 
 ```ts
-import { x402 } from "@kite-01/x402/hono";
+import { paymentMiddleware } from "@x402/hono";
 
-app.get("/post", x402(options), (c) => c.text("Paid content"));
+app.use(
+  paymentMiddleware(
+    {
+      "GET /article": {
+        accepts: kiteAccepts(server, { price: "0.05", currency: "USD" }),
+        description: "Today's article",
+      },
+    },
+    server,
+  ),
+);
 ```
 
-</Tab>
+## Options
 
-<Tab title="Elysia">
+### `kiteResourceServer`
 
-```ts
-import { x402 } from "@kite-01/x402/elysia";
+| Option           | What it does                                                                                                                |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `baseUrl`        | Your Kite server. There's no default.                                                                                       |
+| `auth`           | Passed to the SDK's `Kite`. The [API key](/authentication/api-keys) needs the `x402` scope.                                |
+| `pendingRetries` | Optional, defaults to `3`. How many times `settle` asks Kite again, one second apart, while Kite answers `settlement_pending`. |
 
-app.get("/post", () => "Paid content", { beforeHandle: x402(options) });
-```
+`kiteResourceServer` returns x402's `x402ResourceServer`, with Kite as its facilitator, Kite's `exact` scheme on every chain family the app takes x402 on, and the Bazaar and payment-identifier extensions registered.
 
-</Tab>
+### `kiteAccepts`
 
-<Tab title="Next.js">
+| Option     | What it does                                                                                                                                          |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `price`    | What each request costs, such as `0.05`.                                                                                                              |
+| `currency` | The price's currency: any currency [payment links](/payments/payment-links) can be priced in, such as USD or GBP.                                     |
+| `networks` | Optional. `{ include?: string[], exclude?: string[] }`, using CAIP-2 IDs. `include` narrows the live list; `exclude` removes chains from it and also covers chains enabled later. |
 
-A route handler, in `app/post/route.ts`:
+`kiteAccepts` returns the route's `accepts`. Kite converts the price into each chain's settlement token the way it prices payment links, so a chain that settles in GNOT is offered as well as one that settles in USDC.
 
-```ts
-import { withX402 } from "@kite-01/x402/next";
+## Networks
 
-export const GET = withX402(options, () => new Response("Paid content"));
-```
-
-Or `middleware.ts` (`proxy.ts` from Next.js 16), with `config.matcher` choosing the paid routes:
-
-```ts
-import { x402 } from "@kite-01/x402/next";
-
-export default x402(options);
-export const config = { matcher: "/post" };
-```
-
-</Tab>
-
-<Tab title="Express">
+Every `402` asks Kite which chains the app takes x402 on, and fetches fresh offers for them. Nothing about the network list or the offers is cached between requests, so turning x402 on for another chain in the dashboard shows up on the next request without restarting your server.
 
 ```ts
-import { x402 } from "@kite-01/x402/express";
-
-app.get("/post", x402(options), (req, res) => res.send("Paid content"));
-```
-
-Behind a proxy that ends HTTPS, set `app.set("trust proxy", 1)`, or the route's URL in the 402 starts with `http://`.
-
-</Tab>
-
-<Tab title="Fastify">
-
-```ts
-import { x402 } from "@kite-01/x402/fastify";
-
-app.get("/post", { preHandler: x402(options) }, async () => "Paid content");
-```
-
-</Tab>
-
-<Tab title="Anything else">
-
-Bun, Deno, Cloudflare Workers and any other framework built on `Request` and `Response` use the core. It returns either a `response` to send as it is, or the `headers` to add to your route's response:
-
-```ts
-import { x402 } from "@kite-01/x402";
-
-const charge = x402(options);
-
-Bun.serve({
-  async fetch(request) {
-    const { response, headers } = await charge(request);
-    if (response) return response;
-
-    return new Response("Paid content", { headers });
+kiteAccepts(server, {
+  price: "0.05",
+  currency: "USD",
+  networks: {
+    exclude: ["eip155:8453"],
   },
 });
 ```
 
-</Tab>
-
-</Tabs>
-
-The frameworks are optional peer dependencies: install the one you use.
+- `exclude` applies to the live list, so it also leaves out chains enabled later.
+- `include` must name chains Kite currently offers. A wrong ID throws.
+- An ID in both `include` and `exclude` throws.
+- If Kite can't make an offer on one chain at that moment, that chain is left out of the 402. The other chains are still offered.
 
 ## Browsers
 
-Without a `paywall`, a browser that opens a paid route gets the same JSON `402` as an agent. With [`@kite-01/paywall`](/integrate/paywall), a person gets a page instead: they pick a chain, connect a wallet and pay, and the route's response replaces the page.
+Without a paywall, a browser that opens a paid route gets the same JSON `402` as an agent. With [`@kite-01/paywall`](/integrate/paywall), a person gets a page instead:
 
 ```ts
-import { paywall } from "@kite-01/paywall";
+import { paymentMiddleware } from "@x402/express";
+import { createPaywall } from "@kite-01/paywall";
 
-x402({ ...options, description: "Today's article", paywall: paywall() });
+app.use(
+  paymentMiddleware(routes, server, undefined, createPaywall().build()),
+);
 ```
 
-## Examples
-
-[Kite-01/examples](https://github.com/Kite-01/examples) sells a short article for £0.35 with this middleware and the paywall, on Kite's testnet. Open one in a browser to pay as a person, or request it as JSON to see what an agent gets:
-
-| Stack              | Live                                                                 |
-| ------------------ | -------------------------------------------------------------------- |
-| Hono               | [hono.paywall.usekite.tech](https://hono.paywall.usekite.tech)       |
-| Express            | [express.paywall.usekite.tech](https://express.paywall.usekite.tech) |
-| Elysia             | [elysia.paywall.usekite.tech](https://elysia.paywall.usekite.tech)   |
-| Next.js            | [nextjs.paywall.usekite.tech](https://nextjs.paywall.usekite.tech)   |
-| Cloudflare Workers | [worker.paywall.usekite.tech](https://worker.paywall.usekite.tech)   |
-
-```sh
-curl -i -H "Accept: application/json" https://hono.paywall.usekite.tech
-```
-
-The repository also has a Fastify server, and an agent that pays any of them.
+The page lists every chain in the offer, with each chain's name, icon and token and the price as you set it. It keeps no payment state across reloads.
 
 ## What happens on a request
 
@@ -184,13 +135,13 @@ The repository also has a Fastify server, and an agent that pays any of them.
 
 <Step title="Unpaid">
 
-The client gets `402` with the standard `PAYMENT-REQUIRED` header and body. It has one offer per chain, each opened with [`POST /api/quotes`](/api-reference) priced in your currency with `"channel": "x402"`, then `POST /api/x402/pay`.
+The client gets `402` with the standard `PAYMENT-REQUIRED` header and body. The package asks Kite for fresh offers with `POST /api/x402/offers`, one per chain the app takes x402 on.
 
 </Step>
 
 <Step title="Paid">
 
-The client repeats the request with `PAYMENT-SIGNATURE`. The middleware looks up the transfer behind the payment's `payTo` with `GET /api/transfers/payin/{address}`, and checks that its quote was opened for this route's price and currency. Each payment is counted once. Then Kite verifies and settles the payment.
+The client repeats the request with `PAYMENT-SIGNATURE`. The package reuses the requirements in that signed payment, so it does not ask Kite for offers again. Kite verifies and settles the payment.
 
 </Step>
 
@@ -204,65 +155,45 @@ The route runs, and its response carries `PAYMENT-RESPONSE` with the settlement 
 
 If Kite refuses a payment, for example because the amount is wrong or the offer has expired, the client gets `402` again, with Kite's message in `error`. A payment that's still confirming gets `402` with only its `PAYMENT-RESPONSE`. The client can then retry with the same payment instead of paying twice.
 
-A chain Kite can't price is left out of the offers for a minute, with a warning in your logs. That happens when its fees are more than the price, or when no swap quote is available at that moment.
+x402 has to be on for your app and each chain first: see [Turning x402 on](/payments/x402#turning-x402-on). When it isn't, Kite answers `403` and the warning names the level that's off, such as `x402 isn't enabled for this app` or `This app doesn't accept x402 on Base`. On the hosted Kite, x402 is open on testnet and on request on mainnet: see [Hosted Kite](/hosted#x402).
 
-x402 has to be on for your app and each chain first: see [Turning x402 on](/payments/x402#turning-x402-on). When it isn't, Kite answers `403` and the warning names the level that's off, such as `x402 isn't enabled for this app` or `This app doesn't accept x402 on Base`. If no chain is left, the route can't be paid and the client gets that reason. On the hosted Kite, x402 is open on testnet and on request on mainnet: see [Hosted Kite](/hosted#x402).
+## Retries
+
+Kite's `402` includes the standard `payment-identifier` extension. Give each logical request a unique identifier and reuse it when retrying the same payment after a lost connection. For 5 minutes after the payment settles, Kite lets that same signed payment through again without settling it twice. A different payment, a different identifier, no identifier, or a later retry gets `402` again.
+
+The identifier is an idempotency key, not a session. It does not make a payment reusable forever, and it is not stored by the paywall across reloads.
 
 ## Discovery
 
 To list a route in Kite's x402 catalog, include the standard `bazaar` extension and resource metadata:
 
 ```ts
-x402({
-  ...options,
-  description: "Current weather for a city",
-  serviceName: "Weather Now",
-  tags: ["weather", "geo"],
-  iconUrl: "https://api.example.com/icon.png",
-  extensions: {
-    bazaar: {
-      info: {
-        output: {
-          type: "text",
+app.use(
+  paymentMiddleware(
+    {
+      "GET /weather": {
+        accepts: kiteAccepts(server, { price: "0.01", currency: "USD" }),
+        description: "Current weather for a city",
+        serviceName: "Weather Now",
+        tags: ["weather", "geo"],
+        iconUrl: "https://api.example.com/icon.png",
+        extensions: {
+          bazaar: {
+            info: {
+              output: {
+                type: "text",
+              },
+            },
+          },
         },
       },
     },
-  },
-});
+    server,
+  ),
+);
 ```
 
-Kite lists the route after its first successful paid call. The public `GET /api/x402/discovery/resources` endpoint returns the latest offers and metadata, plus call counts, unique and returning payers, USD volume, and last-called timestamps for the last 24 hours, 7 days and 30 days. This is Kite's own catalog of payments settled by Kite.
-
-Discovery entries help agents find routes, but their payment addresses and offers change. Before paying, an agent should request the route itself to get a fresh `402` and use those current offers.
-
-## Retries
-
-Kite's `402` includes the standard `payment-identifier` extension. Give each logical request a unique identifier and reuse it when retrying the same payment after a lost connection. For 5 minutes after the payment settles, the middleware lets that same signed payment through again without settling it twice. A different payment, a different identifier, no identifier, or a later retry gets `402`.
-
-By default, the middleware accepts payments without an identifier for compatibility. Set `requirePaymentId: true` when every client should provide one; the middleware then answers `400` if the payment has no identifier.
-
-<Info>
-
-From this version, `@kite-01/x402` needs a Kite server with quote channels: `/x402/pay` only takes x402 quotes, and an older server may reject the `channel` field.
-
-</Info>
-
-## Counting each payment once
-
-Kite answers `settle` with success again for a payment that has already settled, so clients can retry safely. That would also let one payment unlock the route forever. So the middleware records each settled transfer and refuses it the second time.
-
-The record is an in-memory set by default. When several servers share the route, or the record should survive restarts, pass anything with `has` and `add`:
-
-```ts
-x402({
-  ...options,
-  settled: {
-    has: async (transferId) =>
-      (await redis.sIsMember("x402:settled", transferId)) === 1,
-    add: (transferId) => redis.sAdd("x402:settled", transferId),
-  },
-});
-```
+Kite lists the route after its first successful paid call. The public `GET /api/x402/discovery/resources` endpoint returns the latest offers and metadata, plus call counts, unique and returning payers, USD volume, and last-called timestamps for the last 24 hours, 7 days and 30 days. Discovery entries help agents find routes, but their payment addresses and offers change. Before paying, an agent should request the route itself to get a fresh `402` and use those current offers.
 
 <Info>
 

@@ -45,14 +45,14 @@ PAYMENT-REQUIRED: eyJ4NDAyVmVyc2lvbiI6Mi…
       "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
       "amount": "49000000",
       "payTo": "0x9Edb…F8E1",
-      "maxTimeoutSeconds": 300,
+      "maxTimeoutSeconds": 120,
       "extra": { "name": "USD Coin", "version": "2" }
     }
   ]
 }
 ```
 
-`accepts` lists one requirement for every chain the app accepts whose settlement token supports EIP-3009, which x402 needs on EVM chains. On NEAR the agent signs a delegated `ft_transfer`, on [Stellar](/networks/stellar#x402) a Soroban authorization for the token's `transfer`, and on [Gno.land](/networks/gno#x402) a bank send of GNOT, for which the agent pays the gas. The client picks one, signs an authorisation for that amount, and repeats the request with a `PAYMENT-SIGNATURE` header. Kite submits it and settles the payment, so the payer needs no gas. The response carries `PAYMENT-RESPONSE` and `X-Kite-Transfer-Id`. From then on the payment is an ordinary transfer: it shows in the dashboard and fires the same webhooks.
+`accepts` lists one requirement for every chain the app accepts whose settlement token supports EIP-3009, which x402 needs on EVM chains. On [Stellar](/networks/stellar#x402) the agent signs a Soroban authorization for the token's `transfer`, and on [Gno.land](/networks/gno#x402) a bank send of GNOT, for which the agent pays the gas. The client picks one, signs an authorisation for that amount, and repeats the request with a `PAYMENT-SIGNATURE` header. Kite submits it and settles the payment, so the payer needs no gas. The response carries `PAYMENT-RESPONSE` and `X-Kite-Transfer-Id`. From then on the payment is an ordinary transfer: it shows in the dashboard and fires the same webhooks.
 
 The `PAYMENT-REQUIRED` header grows with every chain the app accepts. If you run your own server behind nginx or Apache, [raise their header limits](/server/production#reverse-proxy), or the response becomes a `502`.
 
@@ -65,6 +65,7 @@ Your own API can charge per request with x402 and use Kite as its facilitator. [
 | Endpoint                                   | Use                                                         |
 | ------------------------------------------ | ----------------------------------------------------------- |
 | `GET /api/x402/supported`                  | The networks and schemes Kite can settle for the key's app. |
+| `POST /api/x402/offers`                    | Fresh offers for a price, on every chain the app takes x402 on. |
 | `POST /api/x402/pay`                       | Open a transfer for a quote, to be paid with x402.          |
 | `GET /api/x402/transfer/{id}/requirements` | The payment requirements to send in your `402` response.    |
 | `POST /api/x402/verify`                    | Check a client's payment before doing the work.             |

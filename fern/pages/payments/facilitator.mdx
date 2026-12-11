@@ -56,12 +56,11 @@ From then on it's an ordinary transfer. It shows in the dashboard and fires the 
 
 | Chain    | The client signs                                          | Who pays the gas |
 | -------- | --------------------------------------------------------- | ---------------- |
-| EVM      | An EIP-3009 `transferWithAuthorization`, such as for USDC | Kite             |
-| NEAR     | A delegated `ft_transfer` (NEP-366)                       | Kite             |
-| Stellar  | A Soroban authorisation for one token `transfer`          | Kite             |
-| Gno.land | A bank send of GNOT                                       | The client       |
+| EVM      | An EIP-3009 `transferWithAuthorization`, such as for USDC | Kite       |
+| Stellar  | A Soroban authorisation for one token `transfer`          | Kite       |
+| Gno.land | A bank send of GNOT                                       | The client |
 
-On EVM, only settlement tokens that support EIP-3009 can take x402. On NEAR, any NEP-141 token can, but native NEAR can't.
+On EVM, only settlement tokens that support EIP-3009 can take x402.
 
 ## Using it
 

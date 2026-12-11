@@ -8,19 +8,18 @@ Every Kite payment has its own address on-chain, computed from the payment's ter
 | Network                       | Contracts                                                           | The pay-in address                      | Source                                                                    |
 | ----------------------------- | ------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------- |
 | [EVM](/contracts/evm)         | A `KiteFactory` behind a proxy, and one `Kite` contract per payment | A CREATE2 contract address              | [Kite-01/contracts](https://github.com/Kite-01/contracts)                 |
-| [NEAR](/contracts/near)       | A `factory`, and the `kite` global contract                         | A `0s…` deterministic account (NEP-616) | [Kite-01/near-contracts](https://github.com/Kite-01/near-contracts)       |
 | [Stellar](/contracts/stellar) | A `factory`, and one `kite` Soroban contract per payment            | A `C…` contract address                 | [Kite-01/stellar-contracts](https://github.com/Kite-01/stellar-contracts) |
 | [Gno.land](/contracts/gno)    | One `kite` realm for every payment                                  | A sub-realm address of the realm        | [Kite-01/gno-contracts](https://github.com/Kite-01/gno-contracts)         |
 
 ## What every network shares
 
 - **The address commits to the terms.** Who's paid, in which token, the minimum to receive, the fees, the refund address, the expiry and the swap route are all part of it. Change any of them and it's a different address, one that holds nothing, so the operator can't redirect a payment.
-- **Nothing is deployed until there's money.** A payment that never arrives costs nothing on EVM, Stellar and Gno.land, and one token registration on NEAR.
+- **Nothing is deployed until there's money.** A payment that never arrives costs nothing on EVM, Stellar and Gno.land.
 - **Settling** checks the balance, returns any overpayment, swaps if the customer paid in another token, pays each fee and sends the rest to the merchant.
 - **Refunds** return what the address holds to the refund address. Before the expiry only the operator can refund; after it anyone can, so a customer never waits on a server.
 - **Recovering** sends out tokens left behind, such as a late payment or a refund the refund address couldn't accept.
 - **Two roles.** The admin grants and revokes operators and upgrades the contracts; the operator is your server's operator wallet, and only it can settle and recover. Keep the admin on a separate wallet, ideally a multisig.
-- **Upgrades never touch a payment in flight.** On EVM, NEAR and Stellar each transfer records the code it was created with and keeps running it; an upgrade only applies to transfers created after it.
+- **Upgrades never touch a payment in flight.** On EVM and Stellar each transfer records the code it was created with and keeps running it; an upgrade only applies to transfers created after it.
 
 ## One factory per server
 
@@ -31,6 +30,5 @@ A factory only lets its own operators settle, refund and recover, so a factory d
 | Network  | What you deploy                                    | Guide                                                         |
 | -------- | -------------------------------------------------- | ------------------------------------------------------------- |
 | EVM      | `KiteFactory` and its proxy, with Hardhat Ignition | [Deploying on EVM](/contracts/evm#deploying-a-factory)        |
-| NEAR     | The `kite` global contract, then the `factory`     | [Deploying on NEAR](/contracts/near#deploying-a-factory)      |
 | Stellar  | The `kite` Wasm, then the `factory`                | [Deploying on Stellar](/networks/stellar#deploying-a-factory) |
 | Gno.land | The `kite` package and realm                       | [Deploying on Gno.land](/networks/gno#deploying-the-realm)    |

@@ -73,6 +73,10 @@ redirects:
     destination: /networks/stellar
   - source: /server/gno
     destination: /networks/gno
+  - source: /networks/near
+    destination: /networks/overview
+  - source: /contracts/near
+    destination: /contracts/overview
 
 navigation:
   - tab: docs
@@ -125,9 +129,6 @@ navigation:
           - page: EVM
             icon: fa-brands fa-ethereum
             path: pages/networks/evm.mdx
-          - page: NEAR
-            icon: fa-regular fa-n
-            path: pages/networks/near.mdx
           - page: Stellar
             icon: fa-regular fa-star
             path: pages/networks/stellar.mdx
@@ -214,10 +215,6 @@ navigation:
             icon: fa-brands fa-ethereum
             slug: evm
             path: pages/contracts/evm.mdx
-          - page: NEAR
-            icon: fa-regular fa-n
-            slug: near
-            path: pages/contracts/near.mdx
           - page: Stellar
             icon: fa-regular fa-star
             slug: stellar
