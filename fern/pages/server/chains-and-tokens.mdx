@@ -9,7 +9,7 @@ To replace a chain's icon, for example if its default URL stops working, use **E
 
 ## Tokens
 
-In the chain's **Tokens** tab, add each token customers may pay with by its contract address. Kite reads its name, symbol and decimals from the chain, and its icon where one is known. Use the pencil next to a token to change its icon.
+In the chain's **Tokens** tab, add each token customers may pay with by its contract address. Kite reads its name, symbol and decimals from the chain, and its icon where one is known. Use the pencil next to a token to change its icon and set its CoinGecko ID (see [Pricing](#pricing)).
 
 ![The Tokens tab of a chain, listing USDC and WETH](/assets/screenshots/chain-tokens.png)
 
@@ -17,17 +17,17 @@ Customers can pay with any listed token. Tokens other than the settlement token 
 
 ## Configuration
 
-| Field                   | What it does                                                                                                                                                                                                                                                                    |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **KiteFactory address** | Your own Kite factory on this network, with your server's operator as its operator. See [deploying a factory](/contracts/overview#deploying-a-factory).                                                                                                                         |
-| **Settlement token**    | What payments are settled in, such as USDC. Add it in Tokens first.                                                                                                                                                                                                             |
-| **USD-pegged token**    | A token worth $1, used to value payments in USD for quotes, fees and stats. Usually the same USDC.                                                                                                                                                                              |
-| **Slippage**            | How far, in basis points, a swap may fall short of the quoted price. `100` is 1%.                                                                                                                                                                                               |
-| **Max gas price**       | Optional ceiling, in wei, on the gas price the operator will pay.                                                                                                                                                                                                               |
-| **RPC URLs**            | Your own RPC endpoints, one per line. Public RPCs are used as a fallback, but they're rate-limited, so use your own in production.                                                                                                                                              |
-| **Deposit notifiers**   | Optional. Which [providers](/server/providers) watch this chain for deposits. Only providers with keys set, and that support the chain, can be used.                                                                                                                            |
-| **Gas sponsors**        | Optional. Which provider pays the operator's gas on this chain.                                                                                                                                                                                                                 |
-| **Supports x402**       | Whether Kite allows [x402](/payments/x402#turning-x402-on) on this chain at all. Off for a new chain. The operator pays the gas of every x402 payment, so turn it on only where gas is cheap enough for the payments you expect. Apps still need x402 on and the chain allowed. |
+| Field                   | What it does                                                                                                                                                                                                                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **KiteFactory address** | Your own Kite factory on this network, with your server's operator as its operator. See [deploying a factory](/contracts/overview#deploying-a-factory).                                                                                                                                                                        |
+| **Settlement token**    | What payments are settled in, such as USDC. Add it in Tokens first.                                                                                                                                                                                                                                                            |
+| **USD-pegged token**    | Optional. A token worth $1, used to value payments in USD for quotes, fees and stats. Usually the same USDC. Leave it empty to price tokens in USD through [CoinGecko](/server/providers) instead: set the token's CoinGecko ID in the Tokens tab (such as `gno-land` for GNOT). A token with neither cannot be priced in USD. |
+| **Slippage**            | How far, in basis points, a swap may fall short of the quoted price. `100` is 1%.                                                                                                                                                                                                                                              |
+| **Max gas price**       | Optional ceiling, in wei, on the gas price the operator will pay.                                                                                                                                                                                                                                                              |
+| **RPC URLs**            | Your own RPC endpoints, one per line. Public RPCs are used as a fallback, but they're rate-limited, so use your own in production.                                                                                                                                                                                             |
+| **Deposit notifiers**   | Optional. Which [providers](/server/providers) watch this chain for deposits. Only providers with keys set, and that support the chain, can be used.                                                                                                                                                                           |
+| **Gas sponsors**        | Optional. Which provider pays the operator's gas on this chain.                                                                                                                                                                                                                                                                |
+| **Supports x402**       | Whether Kite allows [x402](/payments/x402#turning-x402-on) on this chain at all. Off for a new chain. The operator pays the gas of every x402 payment, so turn it on only where gas is cheap enough for the payments you expect. Apps still need x402 on and the chain allowed.                                                |
 
 A chain can [pay out](/payments/payouts) through CCTP when the registry gives it a CCTP domain (`descriptors.CCTP`) and Circle's contracts (`contracts.CCTP`), and its settlement token is its native USDC. The chain's page shows its domain and contracts, and why it can't pay out otherwise.
 
@@ -47,6 +47,14 @@ What Kite can do on a chain depends on the providers that support it:
 ## Pricing
 
 Quotes for tokens other than the settlement token come from Uniswap time-weighted average prices, not the pools' spot price, so a single trade can't move a quote. For each pair, Kite averages the price over the last 10 minutes (falling back to 5, then 1, for pools with less history). On Uniswap V3 it reads every fee tier's pool and prices from the deepest. The swap then uses that pool, and the slippage setting protects the settlement if the spot price has moved away from the average.
+
+### Without a USD-pegged token
+
+Some chains have no token worth $1 to price through — Gno.land mainnet, for one. A chain whose **USD-pegged token** field is empty prices its tokens in USD through CoinGecko instead: set the token's CoinGecko ID with the pencil next to it in the Tokens tab (`gno-land` for GNOT, for example), and Kite asks CoinGecko for its USD price whenever it needs one, for payment-link amounts, x402 offers, and the USD values recorded on quotes.
+
+A token with no CoinGecko ID, or a price CoinGecko doesn't answer, refuses the quote with "`<SYMBOL>`/USD cannot be priced at the moment" rather than going through at a stale price. If a USD-pegged token is set, it is always used instead — leaving the field empty is how a chain opts in.
+
+This is separate from [currencies](#currencies). Chainlink price feeds convert what a link is priced _in_ (GBP into USD); CoinGecko prices what a token is _worth_ in USD. A GBP link on a chain without a pegged token uses both. The CoinGecko API key is optional — set it under [Providers](/server/providers) to avoid CoinGecko's rate limits.
 
 ## Currencies
 

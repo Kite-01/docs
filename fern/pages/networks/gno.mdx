@@ -3,7 +3,7 @@ title: Gno.land
 description: Taking payments on Gno.land, on the Onyx testnet.
 ---
 
-Kite takes payments on Gno.land the same way as on other chains: every payment gets its own address, known before anyone pays. Gno.land is only offered on testnet servers for now, on Onyx (`gno:onyx-1`).
+Kite takes payments on Gno.land the same way as on other chains: every payment gets its own address, known before anyone pays.
 
 ## How it differs
 
@@ -15,9 +15,9 @@ Kite takes payments on Gno.land the same way as on other chains: every payment g
 
 ## Adding tokens
 
-In the chain's **Tokens** tab, add GNOT as `ugnot`, and a GRC20 by its key in `gno.land/r/nt/grc20reg/v0`: its realm path and symbol, such as `gno.land/r/<deployer>/tusd.tUSD`.
+In the chain's **Tokens** tab, add GNOT as `ugnot`, and a GRC20 by its key in `gno.land/r/nt/grc20reg/v0`: its realm path and symbol. Use the pencil next to a token to change its icon and set its CoinGecko ID, which prices it in USD when the chain has no USD-pegged token.
 
-Gno.land has no USD-pegged token with a GnoSwap pool yet, so Onyx uses tUSD, a test dollar with a faucet of 1,000 a day, and a GNOT/tUSD pool. Set tUSD as the chain's USD-pegged token, and GNOT, or tUSD, as its settlement token.
+Gno.land has no USD-pegged token, so price GNOT in USD through CoinGecko: leave the chain's USD-pegged token empty, and set GNOT's CoinGecko ID to `gno-land` in the Tokens tab. Set GNOT as the settlement token.
 
 ## Your server's address
 
@@ -25,15 +25,14 @@ The operator is the `m/44'/118'/0'/0/0` key of `KITE_OPERATOR_MNEMONIC`, the pat
 
 ## Deploying the realm
 
-The realm is in [Kite-01/gno-contracts](https://github.com/Kite-01/gno-contracts), and [Gno.land contracts](/contracts/gno) describes how it works. With gnokey, jq and Python installed, and a key funded from the faucet:
+The realm is in [Kite-01/gno-contracts](https://github.com/Kite-01/gno-contracts), and [Gno.land contracts](/contracts/gno) describes how it works. With gnokey, jq and Python installed, and a deployer key funded with GNOT:
 
 ```sh
 git clone https://github.com/Kite-01/gno-contracts && cd gno-contracts
 GNO_KEY=kite-deployer OPERATOR=<operator g1…> ./sh_scripts/deploy.sh
-GNO_KEY=kite-deployer GNOT_USD=<price> ./sh_scripts/pool.sh
 ```
 
-`deploy.sh` submits the package, tUSD and the realm under the deployer's namespace, waits for each to be enabled, and grants your operator. `pool.sh` creates the GNOT/tUSD pool on GnoSwap. Put `gno.land/r/<deployer>/kite` in the chain's configuration as the Kite realm: Kite refuses a realm where its operator isn't one. The testnet can be reset: run both again after one. The [repository's README](https://github.com/Kite-01/gno-contracts#deploying-on-testnet) has the details.
+`deploy.sh` submits the package and the realm under the deployer's namespace, waits for them to be enabled, and grants your operator. Set `GNO_CHAIN_ID=gnoland-1` and `GNO_REMOTE=https://rpc.gno.land:443` to deploy there. Put `gno.land/r/<deployer>/kite` in the chain's configuration as the Kite realm, leave the USD-pegged token empty, and price GNOT through CoinGecko. Kite refuses a realm where its operator isn't one. The testnet can be reset: run it again after one. The [repository's README](https://github.com/Kite-01/gno-contracts#deploying-on-testnet) has the details.
 
 ## Paying and refunds
 
@@ -49,8 +48,7 @@ As gnolang/x402 documents, a signed payment doesn't expire: until the payer spen
 
 ## Supported networks
 
-| Network               | Network id   | Native token | Swaps                   | Status  |
-| --------------------- | ------------ | ------------ | ----------------------- | ------- |
-| Gno.land Onyx Testnet | `gno:onyx-1` | GNOT         | GnoSwap, between GRC20s | Testnet |
-
-There's no mainnet yet: Gno.land mainnet has no USD-pegged token with a GnoSwap pool to price payments.
+| Network               | Network id      | Native token | Swaps                   | Status  |
+| --------------------- | --------------- | ------------ | ----------------------- | ------- |
+| Gno.land Onyx Testnet | `gno:onyx-1`    | GNOT         | GnoSwap, between GRC20s | Testnet |
+| Gno.land              | `gno:gnoland-1` | GNOT         | GnoSwap, between GRC20s | Mainnet |

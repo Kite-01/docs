@@ -1,9 +1,9 @@
 ---
 title: Providers
-description: Deposit notifiers, gas sponsors and NEAR Intents, and how to set their keys.
+description: Deposit notifiers, gas sponsors, NEAR Intents and CoinGecko pricing, and how to set their keys.
 ---
 
-Kite can use outside providers for three jobs: watching for deposits, paying the operator's gas, and taking payments from other chains. Each is optional. Set their keys under **Providers** in the dashboard; they're stored encrypted with your `KITE_ENCRYPTION_KEY`.
+Kite can use outside providers for four jobs: watching for deposits, paying the operator's gas, taking payments from other chains, and pricing tokens in USD. Each is optional. Set their keys under **Providers** in the dashboard; they're stored encrypted with your `KITE_ENCRYPTION_KEY`.
 
 | Provider     | Job                | Keys                      |
 | ------------ | ------------------ | ------------------------- |
@@ -12,6 +12,7 @@ Kite can use outside providers for three jobs: watching for deposits, paying the
 | Alchemy      | Gas sponsor        | API key and gas policy ID |
 | thirdweb     | Gas sponsor        | Secret key                |
 | NEAR Intents | Pay from any chain | API key                   |
+| CoinGecko    | Pricing            | API key (optional)        |
 
 ![QuickNode's provider entry expanded, with its API key field](/assets/screenshots/providers-quicknode.png)
 
@@ -46,3 +47,31 @@ A gas sponsor pays the gas for the operator's transactions: settlements, refunds
 ## NEAR Intents
 
 With its API key set, apps can let customers pay from chains Kite doesn't run on, on mainnet. See [NEAR Intents](/payments/near-intents).
+
+## CoinGecko pricing
+
+CoinGecko prices a chain's tokens in USD when the chain has no [USD-pegged token](/server/chains-and-tokens#configuration). To use it:
+
+<Steps>
+
+<Step title="Leave the USD-pegged token empty">
+
+In the chain's configuration, leave **USD-pegged token** on its empty choice. A chain with a pegged token set always prices through it; empty is the opt-in.
+
+</Step>
+
+<Step title="Set each token's CoinGecko ID">
+
+In the chain's **Tokens** tab, use the pencil next to the token and set its CoinGecko ID — `gno-land` for GNOT, `usd-coin` for USDC. The ID is the coin's identifier on CoinGecko, not its symbol.
+
+</Step>
+
+<Step title="Optionally, set the API key">
+
+Under **Providers**, CoinGecko's key field is optional: without a key, requests still work but CoinGecko rate-limits them. With one, limits are higher.
+
+</Step>
+
+</Steps>
+
+Each price is requested from CoinGecko when a quote or x402 offer is priced — nothing is cached between requests. If CoinGecko doesn't answer, or the token has no CoinGecko ID, the quote is refused with "`<SYMBOL>`/USD cannot be priced at the moment" instead of going through at an old price. How the converted amounts are worked out is under [Pricing](/server/chains-and-tokens#pricing).
