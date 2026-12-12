@@ -26,10 +26,10 @@ Install the official x402 middleware for your framework instead of `@x402/expres
 ## Express
 
 ```ts
-import { kiteAccepts, kiteResourceServer } from "@kite-01/x402";
+import { accepts, x402ResourceServer } from "@kite-01/x402";
 import { paymentMiddleware } from "@x402/express";
 
-const server = await kiteResourceServer({
+const server = await x402ResourceServer({
   baseUrl: "https://pay.example.com",
   auth: {
     apiKeyId: process.env.KITE_API_KEY_ID!,
@@ -41,10 +41,7 @@ app.use(
   paymentMiddleware(
     {
       "GET /article": {
-        accepts: kiteAccepts(server, {
-          price: "0.05",
-          currency: "USD",
-        }),
+        accepts: accepts(server, { price: "0.05", currency: "GBP" }),
         description: "Today's article",
       },
     },
@@ -64,7 +61,7 @@ app.use(
   paymentMiddleware(
     {
       "GET /article": {
-        accepts: kiteAccepts(server, { price: "0.05", currency: "USD" }),
+        accepts: accepts(server, { price: "0.05", currency: "USD" }),
         description: "Today's article",
       },
     },
@@ -75,32 +72,32 @@ app.use(
 
 ## Options
 
-### `kiteResourceServer`
+### `x402ResourceServer`
 
-| Option           | What it does                                                                                                                |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `baseUrl`        | Your Kite server. There's no default.                                                                                       |
-| `auth`           | Passed to the SDK's `Kite`. The [API key](/authentication/api-keys) needs the `x402` scope.                                |
+| Option           | What it does                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `baseUrl`        | Your Kite server. There's no default.                                                                                          |
+| `auth`           | Passed to the SDK's `Kite`. The [API key](/authentication/api-keys) needs the `x402` scope.                                    |
 | `pendingRetries` | Optional, defaults to `3`. How many times `settle` asks Kite again, one second apart, while Kite answers `settlement_pending`. |
 
-`kiteResourceServer` returns x402's `x402ResourceServer`, with Kite as its facilitator, Kite's `exact` scheme on every chain family the app takes x402 on, and the Bazaar and payment-identifier extensions registered.
+`x402ResourceServer` returns x402's `x402ResourceServer`, with Kite as its facilitator, Kite's `exact` scheme on every chain family the app takes x402 on, and the Bazaar and payment-identifier extensions registered.
 
-### `kiteAccepts`
+### `accepts`
 
-| Option     | What it does                                                                                                                                          |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `price`    | What each request costs, such as `0.05`.                                                                                                              |
-| `currency` | The price's currency: any currency [payment links](/payments/payment-links) can be priced in, such as USD or GBP.                                     |
+| Option     | What it does                                                                                                                                                                      |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `price`    | What each request costs, such as `0.05`.                                                                                                                                          |
+| `currency` | The price's currency: any currency [payment links](/payments/payment-links) can be priced in, such as USD or GBP.                                                                 |
 | `networks` | Optional. `{ include?: string[], exclude?: string[] }`, using CAIP-2 IDs. `include` narrows the live list; `exclude` removes chains from it and also covers chains enabled later. |
 
-`kiteAccepts` returns the route's `accepts`. Kite converts the price into each chain's settlement token the way it prices payment links, so a chain that settles in GNOT is offered as well as one that settles in USDC.
+`accepts` returns the route's `accepts`. Kite converts the price into each chain's settlement token the way it prices payment links, so a chain that settles in GNOT is offered as well as one that settles in USDC.
 
 ## Networks
 
 Every `402` asks Kite which chains the app takes x402 on, and fetches fresh offers for them. Nothing about the network list or the offers is cached between requests, so turning x402 on for another chain in the dashboard shows up on the next request without restarting your server.
 
 ```ts
-kiteAccepts(server, {
+accepts(server, {
   price: "0.05",
   currency: "USD",
   networks: {
@@ -122,9 +119,7 @@ Without a paywall, a browser that opens a paid route gets the same JSON `402` as
 import { paymentMiddleware } from "@x402/express";
 import { createPaywall } from "@kite-01/paywall";
 
-app.use(
-  paymentMiddleware(routes, server, undefined, createPaywall().build()),
-);
+app.use(paymentMiddleware(routes, server, undefined, createPaywall().build()));
 ```
 
 The page lists every chain in the offer, with each chain's name, icon and token and the price as you set it. It keeps no payment state across reloads.
@@ -172,7 +167,7 @@ app.use(
   paymentMiddleware(
     {
       "GET /weather": {
-        accepts: kiteAccepts(server, { price: "0.01", currency: "USD" }),
+        accepts: accepts(server, { price: "0.01", currency: "USD" }),
         description: "Current weather for a city",
         serviceName: "Weather Now",
         tags: ["weather", "geo"],

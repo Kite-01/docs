@@ -27,7 +27,7 @@ Chains, tokens and price feeds are shared by the whole server. Each app turns on
 
 1. **A payment link exists.** You create it in the dashboard, or your backend creates one per order with the [SDK](/integrate/sdk). It has a title, an amount in a currency such as USD, and optionally line items and your own `reference`.
 2. **The customer opens checkout** and picks how to pay: a token on one of the chains the app accepts, from their wallet or by sending it.
-3. **Kite quotes it.** The amount is converted into the chosen token at a live rate. A quote holds for 5 minutes.
+3. **Kite quotes it.** The amount is converted into the chosen token at a live rate. A quote holds for 7 minutes.
 4. **A transfer opens.** Kite works out the payment's own contract address from the transfer's terms (who's paid, how much, fees, refund address, expiry) before anything is deployed. That address is where the customer pays.
 5. **The customer pays.** They send the tokens to that address, from a connected wallet in one step or from any wallet or exchange. An agent that requests the link over HTTP pays with an [x402](/payments/x402) authorisation instead, without gas.
 6. **Kite settles.** When the deposit lands, the operator deploys the contract and settles in one transaction: swap if needed, pay fees, and send the rest to the app's address on that chain. Overpayments go back to the customer.

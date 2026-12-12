@@ -28,11 +28,16 @@ bun add @kite-01/paywall
 Build the paywall the same way as `@x402/paywall`, then pass it as the middleware's fourth argument:
 
 ```ts
-import { createPaywall, kiteEvm, kiteStellar } from "@kite-01/paywall";
-import { kiteAccepts, kiteResourceServer } from "@kite-01/x402";
+import {
+  createPaywall,
+  evmPaywall,
+  stellarPaywall,
+  gnoPaywall,
+} from "@kite-01/paywall";
+import { accepts, x402kiteResourceServer } from "@kite-01/x402";
 import { paymentMiddleware } from "@x402/express";
 
-const server = await kiteResourceServer({
+const server = await x402kiteResourceServer({
   baseUrl: "https://pay.example.com",
   auth: {
     apiKeyId: process.env.KITE_API_KEY_ID!,
@@ -41,8 +46,9 @@ const server = await kiteResourceServer({
 });
 
 const paywall = createPaywall()
-  .withNetwork(kiteEvm)
-  .withNetwork(kiteStellar)
+  .withNetwork(evmPaywall)
+  .withNetwork(stellarPaywall)
+  .withNetwork(gnoPaywall)
   .withConfig({ appName: "My blog" })
   .build();
 
@@ -50,10 +56,7 @@ app.use(
   paymentMiddleware(
     {
       "GET /article": {
-        accepts: kiteAccepts(server, {
-          price: "0.05",
-          currency: "USD",
-        }),
+        accepts: accepts(server, { price: "0.05", currency: "USD" }),
         description: "Today's article",
       },
     },
@@ -64,7 +67,7 @@ app.use(
 );
 ```
 
-- `withNetwork(kiteEvm)`, `withNetwork(kiteStellar)` and `withNetwork(kiteGno)` choose the chain families the page pays on. Without any, it pays on every family it knows.
+- `withNetwork(evmPaywall)`, `withNetwork(stellarPaywall)` and `withNetwork(gnoPaywall)` choose the chain families the page pays on. Without any, it pays on every family it knows.
 - `withConfig()` takes x402's `PaywallConfig`. `appName` is the name wallets show when the payer connects. The page itself names the merchant by its own address, so no config can make it pose as another site, and `appLogo` isn't shown.
 - `paywall()` is a shortcut for `createPaywall().build()`.
 

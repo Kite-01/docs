@@ -11,7 +11,7 @@ logo:
   light: assets/logo.svg
   dark: assets/logo-dark.svg
   height: 28
-favicon: assets/favicon.svg
+favicon: assets/favicon.png
 
 colors:
   accent-primary:
